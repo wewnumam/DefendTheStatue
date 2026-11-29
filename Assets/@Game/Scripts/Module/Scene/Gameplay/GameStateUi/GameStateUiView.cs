@@ -29,8 +29,11 @@ namespace ProjectTA.Module.GameStateUi
         private UnityAction _onUpgradeStatue;
         private UnityAction _onCloseUpgradePanel;
         private TMP_Text _upgradeBody;
-        private Button _upgradeButton;
-        private TMP_Text _upgradeButtonLabel;
+
+        [Header("Upgrade Overlay")]
+        /// <summary>Authored in the scene; the view never builds this button at runtime.</summary>
+        [SerializeField] private Button _upgradeButton;
+        [SerializeField] private TMP_Text _upgradeButtonLabel;
 
         public void SetRestartCallback(UnityAction onRestart)
         {
@@ -38,13 +41,18 @@ namespace ProjectTA.Module.GameStateUi
         }
 
         /// <summary>
-        /// GDD §15: the upgrade overlay needs its own buttons. The scene only ships the title and a
-        /// close button, so the body and the upgrade button are built here.
+        /// GDD §15: the upgrade overlay wires its authored button here; the body text is still built
+        /// once because the scene ships only the panel background.
         /// </summary>
         public void SetUpgradeCallbacks(UnityAction onUpgradeStatue, UnityAction onCloseUpgradePanel)
         {
             _onUpgradeStatue = onUpgradeStatue;
             _onCloseUpgradePanel = onCloseUpgradePanel;
+
+            if (_upgradeButton != null)
+            {
+                _upgradeButton.onClick.AddListener(() => _onUpgradeStatue?.Invoke());
+            }
         }
 
         /// <summary>
@@ -87,12 +95,20 @@ namespace ProjectTA.Module.GameStateUi
 
             bool maxed = statueLevel >= StatueModel.MaxLevel;
             int cost = StatueModel.GetUpgradeCost(statueLevel);
-            _upgradeButtonLabel.text = maxed
-                ? "Statue MAX"
-                : gateReady
-                    ? $"Upgrade Statue — {cost} essence"
-                    : $"Upgrade Statue — {cost} essence (locked)";
-            _upgradeButton.interactable = !maxed && gateReady && essence >= cost;
+
+            if (_upgradeButtonLabel != null)
+            {
+                _upgradeButtonLabel.text = maxed
+                    ? "Statue MAX"
+                    : gateReady
+                        ? $"Upgrade Statue — {cost} essence"
+                        : $"Upgrade Statue — {cost} essence (locked)";
+            }
+
+            if (_upgradeButton != null)
+            {
+                _upgradeButton.interactable = !maxed && gateReady && essence >= cost;
+            }
         }
 
         /// <summary>Scene button hook: both results panels route their Restart button here.</summary>
@@ -193,8 +209,8 @@ namespace ProjectTA.Module.GameStateUi
         }
 
         /// <summary>
-        /// Builds the overlay body and its upgrade button once. The scene's close button hides the
-        /// panel directly, which would leave the slow motion on, so its click is re-routed here too.
+        /// Builds the overlay body once and re-routes the authored close button: the scene's button
+        /// hides the panel directly, which would leave the slow motion on.
         /// </summary>
         private void EnsureUpgradeContent()
         {
@@ -213,27 +229,6 @@ namespace ProjectTA.Module.GameStateUi
                 "UpgradeBody", _upgradeSkillPanel.transform, new Vector2(0f, 1f), new Vector2(20f, -110f),
                 new Vector2(472f, 340f), TextAlignmentOptions.TopLeft);
             _upgradeBody.rectTransform.pivot = new Vector2(0f, 1f);
-
-            GameObject buttonObject = new GameObject(
-                "UpgradeStatueButton", typeof(RectTransform), typeof(Image), typeof(Button));
-            RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
-            buttonRect.SetParent(_upgradeSkillPanel.transform, false);
-            buttonRect.anchorMin = buttonRect.anchorMax = new Vector2(0.5f, 0f);
-            buttonRect.pivot = new Vector2(0.5f, 0f);
-            buttonRect.anchoredPosition = new Vector2(0f, 20f);
-            buttonRect.sizeDelta = new Vector2(440f, 44f);
-
-            Image background = buttonObject.GetComponent<Image>();
-            background.color = new Color(0.16f, 0.16f, 0.16f, 0.95f);
-
-            _upgradeButton = buttonObject.GetComponent<Button>();
-            _upgradeButton.targetGraphic = background;
-            _upgradeButton.onClick.AddListener(() => _onUpgradeStatue?.Invoke());
-
-            _upgradeButtonLabel = CreatePanelText(
-                "Label", buttonRect, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(420f, 40f),
-                TextAlignmentOptions.Center);
-            _upgradeButtonLabel.text = "Upgrade Statue";
         }
 
         private static TMP_Text CreatePanelText(

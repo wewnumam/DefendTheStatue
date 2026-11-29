@@ -1,4 +1,4 @@
-using Agate.MVC.Base;
+﻿using Agate.MVC.Base;
 using ProjectTA.Message;
 using ProjectTA.Utility;
 using UnityEngine;
@@ -28,6 +28,17 @@ namespace ProjectTA.Module.PlayerCharacter
 
         /// <summary>GDD §5: an enemy inside the heal radius switches the statue's regeneration off.</summary>
         private bool _healZoneTainted;
+
+        /// <summary>Footsteps: the pad's last direction, and the clock that paces one step per interval.</summary>
+        private const float StepInterval = 0.38f;
+        private static readonly string[] Steps =
+        {
+            "foley_footstep_gravel_1", "foley_footstep_gravel_2",
+            "foley_footstep_gravel_3", "foley_footstep_gravel_4"
+        };
+
+        private Vector2 _moveDirection;
+        private float _stepClock = StepInterval;
 
         public void InitModel(IGameConstantsModel gameConstants, IGameSettingsModel gameSettings)
         {
@@ -72,6 +83,8 @@ namespace ProjectTA.Module.PlayerCharacter
             }
 
             PublishStatsChanged();
+
+            TickFootsteps(deltaTime);
         }
 
         /// <summary>Right mouse: sword blocks, bow charges. Release fires the charged shot.</summary>
@@ -221,7 +234,27 @@ namespace ProjectTA.Module.PlayerCharacter
 
         public void OnMove(MovePlayerCharacterMessage message)
         {
+            _moveDirection = message.Direction;
             _view.SetDirection(message.Direction);
+        }
+
+        /// <summary>One step per interval while the pad is held; the clock resets when the pawn stops.</summary>
+        private void TickFootsteps(float deltaTime)
+        {
+            if (_moveDirection.sqrMagnitude < 0.01f)
+            {
+                _stepClock = StepInterval;
+                return;
+            }
+
+            _stepClock += deltaTime;
+            if (_stepClock < StepInterval)
+            {
+                return;
+            }
+
+            _stepClock = 0f;
+            SfxPlayer.Play(Steps[Random.Range(0, Steps.Length)], 0.35f, Random.Range(0.94f, 1.06f));
         }
 
         public void OnRotate(RotatePlayerCharacterMessage message)

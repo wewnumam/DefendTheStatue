@@ -1,4 +1,4 @@
-using Agate.MVC.Base;
+﻿using Agate.MVC.Base;
 using Agate.MVC.Core;
 using ProjectTA.Boot;
 using ProjectTA.Message;
@@ -31,6 +31,7 @@ using ProjectTA.Module.Hud;
 using ProjectTA.Module.SlowField;
 using ProjectTA.Module.Teleport;
 using ProjectTA.Module.AdaptiveAi;
+using ProjectTA.Module.Sfx;
 using System.Collections;
 using UnityEngine.SceneManagement;
 namespace ProjectTA.Scene.Gameplay
@@ -65,6 +66,7 @@ namespace ProjectTA.Scene.Gameplay
         private readonly GameStateUiController _gameStateUi = new();
         private readonly TeleportController _teleport = new();
         private readonly AdaptiveAiController _adaptiveAi = new();
+        private readonly SfxConnector _sfx = new SfxConnector();
 
         protected override IController[] GetSceneDependencies()
         {
@@ -119,7 +121,8 @@ namespace ProjectTA.Scene.Gameplay
                 new SlowFieldConnector(),
                 new GameStateUiConnector(),
                 new TeleportConnector(),
-                new AdaptiveAiConnector()
+                new AdaptiveAiConnector(),
+                _sfx
             };
         }
 
@@ -141,6 +144,7 @@ namespace ProjectTA.Scene.Gameplay
 
             _settings.InitModel(_gameSettings.Model);
             _settings.SetView(_view.SettingsView);
+            _sfx.Controller.SetMixer(_view.SettingsView.AudioMixer);
 
             _playerCharacter.InitModel(_gameConstants.Model, _gameSettings.Model);
             _playerCharacter.SetView(_view.PlayerCharacterView);
