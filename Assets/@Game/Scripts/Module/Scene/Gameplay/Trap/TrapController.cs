@@ -153,7 +153,8 @@ namespace ProjectTA.Module.Trap
             }
 
             Publish(new TrapTriggeredMessage(trapIndex, position));
-            Publish(new RequestDamageMonsterMessage(monsterId, trap.Constants.Damage, position));
+            Publish(new RequestDamageMonsterMessage(
+                monsterId, trap.Constants.Damage, position, DamageSource.Trap));
             Publish(new SlowFieldAddedMessage(
                 position,
                 trap.Constants.Radius,

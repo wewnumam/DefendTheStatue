@@ -25,9 +25,38 @@ namespace ProjectTA.Module.GameFlow
 
         private float _spawnAccumulator;
 
+        /// <summary>GDD §14: turtle play speeds the spawn clock; zero on a fresh run.</summary>
+        public float TurtleScore { get; private set; }
+
+        /// <summary>GDD §14: guard-led play weights the spawn mix towards Deasor.</summary>
+        public float GuardScore { get; private set; }
+
+        /// <summary>ASA verdict from the last thirty-second window. Balanced keeps the FSA phase mix.</summary>
+        public Module.AdaptiveAi.AdaptiveProfile Profile { get; private set; }
+
+        /// <summary>ASA: 1 normal, lower while the player is struggling, so fewer monsters show up.</summary>
+        public float SpawnRateMultiplier { get; private set; } = 1f;
+
+        public void SetAdaptiveScores(float turtleScore, float guardScore)
+        {
+            TurtleScore = Mathf.Clamp01(turtleScore);
+            GuardScore = Mathf.Clamp01(guardScore);
+            SetDataAsDirty();
+        }
+
+        /// <summary>The adaptive window's answer for the next thirty seconds of spawns.</summary>
+        public void SetAdaptiveProfile(Module.AdaptiveAi.AdaptiveProfile profile, float spawnRateMultiplier)
+        {
+            Profile = profile;
+            SpawnRateMultiplier = Mathf.Clamp(spawnRateMultiplier, 0.1f, 1f);
+            SetDataAsDirty();
+        }
+
         /// <summary>Reference game: max(40, 180 - minutes * 14) frames, so cadence speeds up over time.</summary>
         public float CurrentSpawnIntervalSeconds =>
-            GameTime.FramesToSeconds(BuildRules.GetSpawnIntervalFrames(GameSeconds));
+            GameTime.FramesToSeconds(BuildRules.GetSpawnIntervalFrames(GameSeconds))
+            * (1f - 0.4f * TurtleScore)
+            / SpawnRateMultiplier;
 
         public void Reset()
         {
@@ -38,6 +67,10 @@ namespace ProjectTA.Module.GameFlow
             IsVictory = false;
             HasBossSpawned = false;
             _spawnAccumulator = 0f;
+            TurtleScore = 0f;
+            GuardScore = 0f;
+            Profile = Module.AdaptiveAi.AdaptiveProfile.Balanced;
+            SpawnRateMultiplier = 1f;
             SetDataAsDirty();
         }
 

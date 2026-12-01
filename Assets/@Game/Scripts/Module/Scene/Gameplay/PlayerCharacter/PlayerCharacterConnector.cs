@@ -22,6 +22,7 @@ namespace ProjectTA.Module.PlayerCharacter
             Subscribe<RequestSpendStaminaMessage>(_playerCharacter.OnRequestSpendStamina);
             Subscribe<RequestManaGainMessage>(_playerCharacter.OnRequestManaGain);
             Subscribe<TeleportPerformedMessage>(_playerCharacter.OnTeleportPerformed);
+            Subscribe<TeleportSelectModeMessage>(_playerCharacter.OnTeleportSelectMode);
             Subscribe<SkillMultipliersMessage>(_playerCharacter.OnSkillMultipliers);
             Subscribe<CheatToggledMessage>(_playerCharacter.OnCheatToggled);
             Subscribe<DevAddEssenceMessage>(_playerCharacter.OnDevAddEssence);
@@ -44,6 +45,7 @@ namespace ProjectTA.Module.PlayerCharacter
             Unsubscribe<RequestSpendStaminaMessage>(_playerCharacter.OnRequestSpendStamina);
             Unsubscribe<RequestManaGainMessage>(_playerCharacter.OnRequestManaGain);
             Unsubscribe<TeleportPerformedMessage>(_playerCharacter.OnTeleportPerformed);
+            Unsubscribe<TeleportSelectModeMessage>(_playerCharacter.OnTeleportSelectMode);
             Unsubscribe<SkillMultipliersMessage>(_playerCharacter.OnSkillMultipliers);
             Unsubscribe<CheatToggledMessage>(_playerCharacter.OnCheatToggled);
             Unsubscribe<DevAddEssenceMessage>(_playerCharacter.OnDevAddEssence);

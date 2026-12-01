@@ -34,6 +34,7 @@ namespace ProjectTA.Module.Boss
         {
             base.SetView(view);
             view.SetCallback(OnTick);
+            view.SetBaseSize(_model.Constants.Size);
             view.Hide();
         }
 

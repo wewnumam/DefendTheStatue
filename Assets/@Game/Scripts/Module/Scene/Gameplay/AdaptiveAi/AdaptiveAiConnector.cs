@@ -15,7 +15,6 @@ namespace ProjectTA.Module.AdaptiveAi
             Subscribe<StatueDamagedMessage>(_adaptiveAi.OnStatueDamaged);
             Subscribe<MonsterSpawnedMessage>(_adaptiveAi.OnMonsterSpawned);
             Subscribe<MonsterKilledMessage>(_adaptiveAi.OnMonsterKilled);
-            Subscribe<MonsterKilledMessage>(_adaptiveAi.OnMonsterKilledByPlayer);
             Subscribe<GuardFiredMessage>(_adaptiveAi.OnGuardFired);
             Subscribe<GameStateMessage>(_adaptiveAi.OnGameState);
         }
@@ -27,7 +26,6 @@ namespace ProjectTA.Module.AdaptiveAi
             Unsubscribe<StatueDamagedMessage>(_adaptiveAi.OnStatueDamaged);
             Unsubscribe<MonsterSpawnedMessage>(_adaptiveAi.OnMonsterSpawned);
             Unsubscribe<MonsterKilledMessage>(_adaptiveAi.OnMonsterKilled);
-            Unsubscribe<MonsterKilledMessage>(_adaptiveAi.OnMonsterKilledByPlayer);
             Unsubscribe<GuardFiredMessage>(_adaptiveAi.OnGuardFired);
             Unsubscribe<GameStateMessage>(_adaptiveAi.OnGameState);
         }

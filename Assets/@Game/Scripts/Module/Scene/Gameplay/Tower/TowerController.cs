@@ -38,12 +38,58 @@ namespace ProjectTA.Module.Tower
         public void OnTowerBuilt(TowerBuiltMessage message)
         {
             _model.Add(message.Position, message.TerritoryIndex, message.CornerIndex);
-            _view.AddTower(message.Position, _model.Constants.Size);
+            _view.AddTower(message.TerritoryIndex, message.CornerIndex, message.Position, _model.Constants.Size);
+        }
+
+        /// <summary>
+        /// GDD §9: a monster chewed a tower. Health lives in the model; the view is torn down only on
+        /// the hit that kills it, and BuildController frees the slot from TowerDestroyedMessage.
+        /// </summary>
+        public void OnRequestTowerDamage(RequestTowerDamageMessage message)
+        {
+            int index = _model.FindIndex(message.TerritoryIndex, message.CornerIndex);
+            if (index < 0)
+            {
+                return;
+            }
+
+            TowerState tower = _model.Get(index);
+            Vector2 position = tower.Position;
+            bool destroyed = _model.Damage(index, message.Amount, out tower);
+            if (tower == null)
+            {
+                return;
+            }
+
+            Publish(new TowerDamagedMessage(
+                message.TerritoryIndex, message.CornerIndex, position, tower.Health, tower.MaxHealth));
+
+            if (!destroyed)
+            {
+                return;
+            }
+
+            _view.RemoveTower(message.TerritoryIndex, message.CornerIndex);
+            _model.RemoveAt(index);
+            Publish(new TowerDestroyedMessage(message.TerritoryIndex, message.CornerIndex, position));
         }
 
         public void OnMonsterSpawned(MonsterSpawnedMessage message)
         {
             _monsterPositions[message.MonsterId] = message.Position;
+        }
+
+        /// <summary>
+        /// The pool republishes where every body stands each tick. Without this a tower kept firing at
+        /// the spawn point — which is exactly where a freshly recruited guard was standing.
+        /// </summary>
+        public void OnMonsterPositions(MonsterPositionsMessage message)
+        {
+            _monsterPositions.Clear();
+            for (int i = 0; i < message.Positions.Count; i++)
+            {
+                _monsterPositions[message.Positions[i].MonsterId] = message.Positions[i].Position;
+            }
         }
 
         public void OnMonsterKilled(MonsterKilledMessage message)
@@ -104,7 +150,7 @@ namespace ProjectTA.Module.Tower
 
                 _view.ShowShot(tower.Position, target);
                 Publish(new TowerFiredMessage(tower.Position, tower.AimAngle, target, damage));
-                Publish(new RequestDamageMonsterMessage(monsterId, damage, target));
+                Publish(new RequestDamageMonsterMessage(monsterId, damage, target, DamageSource.Tower));
             }
         }
     }

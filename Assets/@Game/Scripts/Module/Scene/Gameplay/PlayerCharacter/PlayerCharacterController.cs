@@ -25,6 +25,7 @@ namespace ProjectTA.Module.PlayerCharacter
 
         private bool _isBlocking;
         private bool _isCharging;
+        private bool _teleportSelectMode;
 
         /// <summary>GDD §5: an enemy inside the heal radius switches the statue's regeneration off.</summary>
         private bool _healZoneTainted;
@@ -156,6 +157,12 @@ namespace ProjectTA.Module.PlayerCharacter
                     break;
                 case EnumManager.CheatType.InfiniteStamina:
                     _model.SetInfiniteStamina(message.Enabled);
+                    if (message.Enabled)
+                    {
+                        // GDD §16 groups the toggle as "Infinite Stamina/Mana"; spending is already
+                        // bypassed by the model, this fills the bar so the cheat reads as active.
+                        _model.AddMana(_model.MaxMana);
+                    }
                     break;
                 case EnumManager.CheatType.InfiniteArrows:
                     _model.SetInfiniteArrows(message.Enabled);
@@ -234,8 +241,28 @@ namespace ProjectTA.Module.PlayerCharacter
 
         public void OnMove(MovePlayerCharacterMessage message)
         {
+            if (_teleportSelectMode)
+            {
+                _moveDirection = Vector2.zero;
+                _view.SetDirection(Vector2.zero);
+                return;
+            }
+
             _moveDirection = message.Direction;
             _view.SetDirection(message.Direction);
+        }
+
+        /// <summary>GDD §11: WASD pans the teleport camera, so the pawn stands still during select mode.</summary>
+        public void OnTeleportSelectMode(TeleportSelectModeMessage message)
+        {
+            _teleportSelectMode = message.Active;
+            if (!message.Active)
+            {
+                return;
+            }
+
+            _moveDirection = Vector2.zero;
+            _view?.SetDirection(Vector2.zero);
         }
 
         /// <summary>One step per interval while the pad is held; the clock resets when the pawn stops.</summary>

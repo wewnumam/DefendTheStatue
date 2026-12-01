@@ -20,6 +20,9 @@ namespace ProjectTA.Utility
 
         private Vector3 _fillScale;
         private bool _ready;
+        private Transform _owner;
+        private float _worldWidth;
+        private float _worldHeight;
 
         private void Awake()
         {
@@ -29,6 +32,22 @@ namespace ProjectTA.Utility
             }
 
             Show(1f);
+        }
+
+        /// <summary>
+        /// Bars are world-space UI: keep them upright and above the owner even when the owner sprite
+        /// rotates. Parenting alone would spin the bar with the body.
+        /// </summary>
+        private void LateUpdate()
+        {
+            if (!_ready || _owner == null)
+            {
+                return;
+            }
+
+            transform.rotation = Quaternion.identity;
+            transform.position = _owner.position
+                + new Vector3(-0.5f * _worldWidth, _worldHeight, 0f);
         }
 
         /// <summary>
@@ -69,7 +88,11 @@ namespace ProjectTA.Utility
             transform.localScale = Vector3.one * k;
 
             float width = _frame.sprite != null ? _frame.sprite.bounds.size.x : 0f;
-            transform.position = owner.position + new Vector3(-0.5f * width * k, _heightFactor * ownerScale, 0f);
+            _owner = owner;
+            _worldWidth = width * k;
+            _worldHeight = _heightFactor * ownerScale;
+            transform.rotation = Quaternion.identity;
+            transform.position = owner.position + new Vector3(-0.5f * _worldWidth, _worldHeight, 0f);
 
             _ready = true;
             Show(1f);

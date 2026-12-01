@@ -43,6 +43,7 @@ namespace ProjectTA.Module.CameraRig
             if (_view != null)
             {
                 _view.SetZoomTarget(_model.TargetSize);
+                _view.SetSelectMode(message.Active);
             }
         }
 
@@ -59,6 +60,7 @@ namespace ProjectTA.Module.CameraRig
             if (_view != null)
             {
                 _view.SetZoomTarget(_model.TargetSize);
+                _view.SetSelectMode(false);
             }
         }
     }

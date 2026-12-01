@@ -23,6 +23,10 @@ namespace ProjectTA.Module.Monster
             Subscribe<SlowFieldAddedMessage>(_monsterPool.OnSlowFieldAdded);
             Subscribe<TreeSpawnedMessage>(_monsterPool.OnTreeSpawned);
             Subscribe<TreeChoppedMessage>(_monsterPool.OnTreeChopped);
+            Subscribe<TowerBuiltMessage>(_monsterPool.OnTowerBuilt);
+            Subscribe<WallSegmentBuiltMessage>(_monsterPool.OnWallSegmentBuilt);
+            Subscribe<TowerDestroyedMessage>(_monsterPool.OnTowerDestroyed);
+            Subscribe<WallDestroyedMessage>(_monsterPool.OnWallDestroyed);
             Subscribe<GameStateMessage>(_monsterPool.OnGameState);
             Subscribe<CheatToggledMessage>(_monsterPool.OnCheatToggled);
             Subscribe<DevKillAllMessage>(_monsterPool.OnDevKillAll);
@@ -40,6 +44,10 @@ namespace ProjectTA.Module.Monster
             Unsubscribe<SlowFieldAddedMessage>(_monsterPool.OnSlowFieldAdded);
             Unsubscribe<TreeSpawnedMessage>(_monsterPool.OnTreeSpawned);
             Unsubscribe<TreeChoppedMessage>(_monsterPool.OnTreeChopped);
+            Unsubscribe<TowerBuiltMessage>(_monsterPool.OnTowerBuilt);
+            Unsubscribe<WallSegmentBuiltMessage>(_monsterPool.OnWallSegmentBuilt);
+            Unsubscribe<TowerDestroyedMessage>(_monsterPool.OnTowerDestroyed);
+            Unsubscribe<WallDestroyedMessage>(_monsterPool.OnWallDestroyed);
             Unsubscribe<GameStateMessage>(_monsterPool.OnGameState);
             Unsubscribe<CheatToggledMessage>(_monsterPool.OnCheatToggled);
             Unsubscribe<DevKillAllMessage>(_monsterPool.OnDevKillAll);

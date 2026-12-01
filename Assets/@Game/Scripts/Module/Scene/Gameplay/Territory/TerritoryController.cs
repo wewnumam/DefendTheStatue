@@ -45,7 +45,40 @@ namespace ProjectTA.Module.Territory
         public void OnWallSegmentBuilt(WallSegmentBuiltMessage message)
         {
             _model.MarkWallSegmentBuilt(message.TerritoryIndex, message.SegmentIndex);
-            _view.AddWall(message.Start, message.End, _model.Layout.Constants.WallThickness);
+            _view.AddWall(
+                message.TerritoryIndex, message.SegmentIndex, message.Start, message.End,
+                _model.Layout.Constants.WallThickness);
+        }
+
+        /// <summary>
+        /// GDD §9: health lives in the model so a rebuilt segment starts at 100 again. The view drops
+        /// only the broken body; the other seven segments and their colliders stay up.
+        /// </summary>
+        public void OnRequestWallDamage(RequestWallDamageMessage message)
+        {
+            TerritoryState territory = _model.Get(message.TerritoryIndex);
+            if (territory == null || message.SegmentIndex < 0
+                || message.SegmentIndex >= TerritoryState.WallSegmentCount
+                || !territory.WallSegmentsBuilt[message.SegmentIndex])
+            {
+                return;
+            }
+
+            bool destroyed = _model.DamageWall(
+                message.TerritoryIndex, message.SegmentIndex, message.Amount);
+
+            Publish(new WallDamagedMessage(
+                message.TerritoryIndex, message.SegmentIndex, message.HitPosition,
+                territory.WallHealth[message.SegmentIndex], territory.WallMaxHealth));
+
+            if (!destroyed)
+            {
+                return;
+            }
+
+            _view.RemoveWall(message.TerritoryIndex, message.SegmentIndex);
+            Publish(new WallDestroyedMessage(
+                message.TerritoryIndex, message.SegmentIndex, message.HitPosition));
         }
 
         public void OnGameState(GameStateMessage message)

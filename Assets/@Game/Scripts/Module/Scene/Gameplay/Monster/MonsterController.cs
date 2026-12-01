@@ -72,5 +72,11 @@ namespace ProjectTA.Module.Monster
         {
             _view.SetMindControlled(mindControlled);
         }
+
+        /// <summary>GDD §21: 🌳/💨 marks from the monster's state.</summary>
+        public void SetStatusIcon(bool eating, bool fleeing)
+        {
+            _view.SetStatusIcon(eating, fleeing);
+        }
     }
 }

@@ -93,9 +93,10 @@ namespace ProjectTA.Module.Bullet
             Rb.linearVelocity = Vector2.zero;
             Rb.isKinematic = true;
 
-            // Stick the bullet into the target
+            // Sticks where it hit and stays world-space. Parenting it to the target let a pooled
+            // monster carry the arrow into its next life: SetActive(false) cancels the despawn and
+            // the arrow rides the recycled body forever.
             transform.position = collision.GetContact(0).point;
-            transform.SetParent(collision.transform, true);
 
             if (collision.collider.GetComponentInParent<BossHitbox>() != null)
             {

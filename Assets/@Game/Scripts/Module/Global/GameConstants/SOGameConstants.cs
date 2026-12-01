@@ -70,6 +70,9 @@ namespace ProjectTA.Module.GameConstants
         /// <summary>GDD §19: the boss walks at 0.5, half the Stacker's 1.0.</summary>
         [SerializeField] private float _speed = 2.5f;
 
+        /// <summary>GDD §8: the boss body is 80 across.</summary>
+        [SerializeField] private float _size = 80f;
+
         [SerializeField] private float _attackRange = 40f;
         [SerializeField] private float _spawnDistance = 60f;
         [SerializeField] private float _summonRadius = 20f;
@@ -110,6 +113,7 @@ namespace ProjectTA.Module.GameConstants
         public int Damage => _damage;
         public float AttackIntervalSeconds => _attackIntervalSeconds;
         public float Speed => _speed;
+        public float Size => _size;
         public float AttackRange => _attackRange;
         public float SpawnDistance => _spawnDistance;
         public float SummonRadius => _summonRadius;

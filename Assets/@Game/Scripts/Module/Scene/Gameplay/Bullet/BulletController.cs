@@ -34,7 +34,8 @@ namespace ProjectTA.Module.Bullet
         /// </summary>
         private void OnHitMonster(int monsterId, Vector2 hitPosition)
         {
-            Publish(new RequestDamageMonsterMessage(monsterId, _view.Damage, hitPosition));
+            Publish(new RequestDamageMonsterMessage(
+                monsterId, _view.Damage, hitPosition, DamageSource.Player));
         }
 
         /// <summary>An arrow stuck in a tree chops it; the tree module owns the health.</summary>

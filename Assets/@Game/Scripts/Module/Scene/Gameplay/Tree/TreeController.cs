@@ -86,9 +86,18 @@ namespace ProjectTA.Module.Tree
             PublishCleared(message.TerritoryIndex);
         }
 
-        /// <summary>Sword swings and dashes: the reference's findNearestTree + damageTree, widened to the swing radius.</summary>
+        /// <summary>
+        /// Sword swings and dashes: the reference's findNearestTree + damageTree, widened to the swing radius.
+        /// A dash is contact damage, so it only ever fells the one tree it bumps into — its per-frame
+        /// area hit used to flatten every trunk along the way.
+        /// </summary>
         public void OnAreaDamage(RequestAreaDamageMessage message)
         {
+            if (message.OncePerMonster)
+            {
+                return;
+            }
+
             _clearedTrees.Clear();
             _damagedTrees.Clear();
             if (_model.DamageArea(message.Center, message.Radius, message.Amount, _clearedTrees, _damagedTrees) == 0)

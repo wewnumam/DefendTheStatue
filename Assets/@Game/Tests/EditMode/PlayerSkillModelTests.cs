@@ -153,6 +153,20 @@ namespace ProjectTA.Tests.EditMode
         }
 
         [Test]
+        public void SwordSkill3_MakesSwingsFreeAndExpiresBackToNormal()
+        {
+            _model.SetStatueLevel(7);
+            Assert.That(_model.GetStaminaCostMultiplier(Sword), Is.EqualTo(1f));
+
+            _model.Cast(Sword, Skill3, true);
+            Assert.That(_model.GetStaminaCostMultiplier(Sword), Is.EqualTo(0f),
+                "GDD §4/§13: berserker stamina is free");
+
+            _model.Tick(_constants.SkillConstants.Skill3DurationSeconds + 0.01f);
+            Assert.That(_model.GetStaminaCostMultiplier(Sword), Is.EqualTo(1f));
+        }
+
+        [Test]
         public void BowSkill2_BlocksARecastOnlyOutsideTheCheat()
         {
             _model.SetStatueLevel(5);

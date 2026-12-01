@@ -7,8 +7,9 @@ namespace ProjectTA.Module.Sword
 {
     public class SwordController : ObjectController<SwordController, SwordView>
     {
-        /// <summary>Berserker's x3, mirrored off the bus. One whenever no skill is running.</summary>
+        /// <summary>Berserker's x4, mirrored off the bus. One whenever no skill is running.</summary>
         private float _damageMultiplier = 1f;
+        private float _staminaCostMultiplier = 1f;
 
         /// <summary>GDD §4: a swing costs 1 stamina; without it the swing does not land at all.</summary>
         private const float SwingStaminaCost = 1f;
@@ -36,6 +37,7 @@ namespace ProjectTA.Module.Sword
         public void OnSkillMultipliers(SkillMultipliersMessage message)
         {
             _damageMultiplier = message.DamageMultiplier;
+            _staminaCostMultiplier = message.StaminaCostMultiplier;
         }
 
         /// <summary>
@@ -53,7 +55,8 @@ namespace ProjectTA.Module.Sword
 
             _view.SetHitboxActive(true);
 
-            if (!_view.IsEquipped || _stamina < SwingStaminaCost)
+            float staminaCost = SwingStaminaCost * _staminaCostMultiplier;
+            if (!_view.IsEquipped || _stamina < staminaCost)
             {
                 return;
             }
@@ -71,7 +74,10 @@ namespace ProjectTA.Module.Sword
 
             float damage = PlayerWeaponModel.SwordDamage * _damageMultiplier;
             Publish(new RequestAreaDamageMessage(origin, radius, damage, origin));
-            Publish(new RequestSpendStaminaMessage(SwingStaminaCost));
+            if (staminaCost > 0f)
+            {
+                Publish(new RequestSpendStaminaMessage(staminaCost));
+            }
         }
 
         public void OnShootEnd(PlayerCharacterShootEndMessage message)

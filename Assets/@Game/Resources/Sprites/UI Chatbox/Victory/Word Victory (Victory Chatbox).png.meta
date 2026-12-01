@@ -1,0 +1,418 @@
+fileFormatVersion: 2
+guid: 8bedd17c420452644883d95d1eb91978
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1457092080165296839
+    second: Word Victory (Victory Chatbox)_0
+  - first:
+      213: 6437285565425807031
+    second: Word Victory (Victory Chatbox)_1
+  - first:
+      213: -6532317651225903974
+    second: Word Victory (Victory Chatbox)_2
+  - first:
+      213: -3843204840046533455
+    second: Word Victory (Victory Chatbox)_3
+  - first:
+      213: 4096896887510102825
+    second: Word Victory (Victory Chatbox)_4
+  - first:
+      213: -4402675154677757512
+    second: Word Victory (Victory Chatbox)_5
+  - first:
+      213: -848134992679183508
+    second: Word Victory (Victory Chatbox)_6
+  - first:
+      213: -7854858805419511522
+    second: Word Victory (Victory Chatbox)_7
+  - first:
+      213: 840730772069389802
+    second: Word Victory (Victory Chatbox)_8
+  - first:
+      213: 1886024650547543514
+    second: Word Victory (Victory Chatbox)_9
+  - first:
+      213: -345792149362892339
+    second: Word Victory (Victory Chatbox)_10
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Word Victory (Victory Chatbox)_0
+      rect:
+        serializedVersion: 2
+        x: 409
+        y: 793
+        width: 10
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93566bc197e57cbe0800000000000000
+      internalID: -1457092080165296839
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Word Victory (Victory Chatbox)_1
+      rect:
+        serializedVersion: 2
+        x: 441
+        y: 779
+        width: 46
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7be64f49d15d55950800000000000000
+      internalID: 6437285565425807031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Word Victory (Victory Chatbox)_2
+      rect:
+        serializedVersion: 2
+        x: 491
+        y: 779
+        width: 9
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9c7aa6b4bb8855a0800000000000000
+      internalID: -6532317651225903974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Word Victory (Victory Chatbox)_3
+      rect:
+        serializedVersion: 2
+        x: 506
+        y: 778
+        width: 44
+        height: 61
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b4e6f56f813aaac0800000000000000
+      internalID: -3843204840046533455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Word Victory (Victory Chatbox)_4
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 779
+        width: 40
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 923717d430a1bd830800000000000000
+      internalID: 4096896887510102825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Word Victory (Victory Chatbox)_5
+      rect:
+        serializedVersion: 2
+        x: 593
+        y: 778
+        width: 48
+        height: 61
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b98effe54e86e2c0800000000000000
+      internalID: -4402675154677757512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Word Victory (Victory Chatbox)_6
+      rect:
+        serializedVersion: 2
+        x: 646
+        y: 779
+        width: 44
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c6b57cfb7b1da34f0800000000000000
+      internalID: -848134992679183508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Word Victory (Victory Chatbox)_7
+      rect:
+        serializedVersion: 2
+        x: 687
+        y: 779
+        width: 46
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e11fe16888fedf290800000000000000
+      internalID: -7854858805419511522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Word Victory (Victory Chatbox)_8
+      rect:
+        serializedVersion: 2
+        x: 753
+        y: 793
+        width: 10
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae59fecce20eaab00800000000000000
+      internalID: 840730772069389802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Word Victory (Victory Chatbox)_9
+      rect:
+        serializedVersion: 2
+        x: 410
+        y: 779
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: add34855d618c2a10800000000000000
+      internalID: 1886024650547543514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Word Victory (Victory Chatbox)_10
+      rect:
+        serializedVersion: 2
+        x: 754
+        y: 779
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc12b1b4fdf733bf0800000000000000
+      internalID: -345792149362892339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Word Victory (Victory Chatbox)_0: -1457092080165296839
+      Word Victory (Victory Chatbox)_1: 6437285565425807031
+      Word Victory (Victory Chatbox)_10: -345792149362892339
+      Word Victory (Victory Chatbox)_2: -6532317651225903974
+      Word Victory (Victory Chatbox)_3: -3843204840046533455
+      Word Victory (Victory Chatbox)_4: 4096896887510102825
+      Word Victory (Victory Chatbox)_5: -4402675154677757512
+      Word Victory (Victory Chatbox)_6: -848134992679183508
+      Word Victory (Victory Chatbox)_7: -7854858805419511522
+      Word Victory (Victory Chatbox)_8: 840730772069389802
+      Word Victory (Victory Chatbox)_9: 1886024650547543514
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

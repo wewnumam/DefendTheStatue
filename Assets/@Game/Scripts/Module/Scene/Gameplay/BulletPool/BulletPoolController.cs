@@ -34,6 +34,9 @@ namespace ProjectTA.Module.BulletPool
         private const float CloneArrowDamage = 2f;
         private const float CloneArrowSpreadDegrees = 10f;
 
+        /// <summary>World units each clone arrow is offset sideways, so the pair never spawns overlapping.</summary>
+        private const float CloneArrowLateralOffset = 8f;
+
         /// <summary>GDD §13 bow skill 2: lock-on doubles the next arrow and aims it at the nearest enemy.</summary>
         private const float LockOnDamageMultiplier = 2f;
         private const float LockOnRange = 600f;
@@ -198,8 +201,10 @@ namespace ProjectTA.Module.BulletPool
 
             if (_cloneActive)
             {
-                SpawnBullet(CloneArrowDamage * _damageMultiplier, -CloneArrowSpreadDegrees);
-                SpawnBullet(CloneArrowDamage * _damageMultiplier, CloneArrowSpreadDegrees);
+                // Same sideways nudge the triple shot uses: two arrows spawned on the same ray stop
+                // dead on each other's colliders and hang in the air at the muzzle.
+                SpawnBullet(CloneArrowDamage * _damageMultiplier, -CloneArrowSpreadDegrees, -CloneArrowLateralOffset);
+                SpawnBullet(CloneArrowDamage * _damageMultiplier, CloneArrowSpreadDegrees, CloneArrowLateralOffset);
             }
         }
 

@@ -17,19 +17,38 @@ namespace ProjectTA.Message
         public Utility.EnumManager.MonsterKind Kind { get; }
     }
 
+    /// <summary>Who landed a hit, for GDD §14's guard-kill share.</summary>
+    public enum DamageSource
+    {
+        Unknown = 0,
+        Player = 1,
+        Guard = 2,
+        Tower = 3,
+        Trap = 4,
+        Ally = 5
+    }
+
     /// <summary>Tell an attacker to hit one monster. Ids stay valid, indexes do not.</summary>
     public struct RequestDamageMonsterMessage
     {
         public RequestDamageMonsterMessage(int monsterId, float amount, Vector2 hitPosition)
+            : this(monsterId, amount, hitPosition, DamageSource.Unknown)
+        {
+        }
+
+        public RequestDamageMonsterMessage(
+            int monsterId, float amount, Vector2 hitPosition, DamageSource source)
         {
             MonsterId = monsterId;
             Amount = amount;
             HitPosition = hitPosition;
+            Source = source;
         }
 
         public int MonsterId { get; }
         public float Amount { get; }
         public Vector2 HitPosition { get; }
+        public DamageSource Source { get; }
     }
 
     /// <summary>Sword swing, dash and spike traps: hit everything within radius of a point.</summary>
@@ -82,6 +101,33 @@ namespace ProjectTA.Message
         public bool InHealRadius { get; }
         public float Health { get; }
         public Utility.EnumManager.MonsterKind Kind { get; }
+    }
+
+    /// <summary>
+    /// One monster's current spot. Towers and guards aim at where a monster stands, not where it
+    /// spawned, so the pool republishes the whole set once a tick.
+    /// </summary>
+    public readonly struct MonsterPosition
+    {
+        public MonsterPosition(int monsterId, Vector2 position)
+        {
+            MonsterId = monsterId;
+            Position = position;
+        }
+
+        public int MonsterId { get; }
+        public Vector2 Position { get; }
+    }
+
+    /// <summary>Live monster positions, one batch per tick. Reused buffer, no per-frame allocation.</summary>
+    public struct MonsterPositionsMessage
+    {
+        public MonsterPositionsMessage(System.Collections.Generic.IReadOnlyList<MonsterPosition> positions)
+        {
+            Positions = positions;
+        }
+
+        public System.Collections.Generic.IReadOnlyList<MonsterPosition> Positions { get; }
     }
 
     public struct MonsterDamagedMessage
@@ -163,16 +209,28 @@ namespace ProjectTA.Message
             Vector2 position,
             int essenceValue,
             Utility.EnumManager.MonsterKind kind = Utility.EnumManager.MonsterKind.Stacker)
+            : this(monsterId, position, essenceValue, kind, DamageSource.Unknown)
+        {
+        }
+
+        public MonsterKilledMessage(
+            int monsterId,
+            Vector2 position,
+            int essenceValue,
+            Utility.EnumManager.MonsterKind kind,
+            DamageSource source)
         {
             MonsterId = monsterId;
             Position = position;
             EssenceValue = essenceValue;
             Kind = kind;
+            Source = source;
         }
 
         public int MonsterId { get; }
         public Vector2 Position { get; }
         public int EssenceValue { get; }
         public Utility.EnumManager.MonsterKind Kind { get; }
+        public DamageSource Source { get; }
     }
 }

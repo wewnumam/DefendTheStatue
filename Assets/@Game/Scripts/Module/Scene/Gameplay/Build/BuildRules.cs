@@ -1,3 +1,4 @@
+using ProjectTA.Module.AdaptiveAi;
 using ProjectTA.Module.Statue;
 using ProjectTA.Module.Territory;
 using UnityEngine;
@@ -118,26 +119,78 @@ namespace ProjectTA.Module.Build
         /// </summary>
         public static Utility.EnumManager.MonsterKind PickMonsterKind(float gameSeconds, float roll)
         {
+            return PickMonsterKind(gameSeconds, roll, 0f, 0f);
+        }
+
+        /// <summary>
+        /// GDD §14: the adaptive scores bend the spawn mix. Turtle play adds Waltroys (siege) and
+        /// guard-led play adds Deasors (the guard hunter); the phase base weights stay the GDD ladder.
+        /// </summary>
+        public static Utility.EnumManager.MonsterKind PickMonsterKind(
+            float gameSeconds, float roll, float turtleScore, float guardScore)
+        {
+            float stacker;
+            float waltroy;
+            float deasor;
+
             if (gameSeconds < 240f)
             {
+                stacker = 1f;
+                waltroy = 0f;
+                deasor = 0f;
+            }
+            else if (gameSeconds < 480f)
+            {
+                stacker = 0.75f;
+                waltroy = 0.25f;
+                deasor = 0f;
+            }
+            else
+            {
+                stacker = 0.5f;
+                waltroy = 0.3f;
+                deasor = 0.2f;
+            }
+
+            waltroy += 0.35f * Mathf.Clamp01(turtleScore);
+            deasor += 0.25f * Mathf.Clamp01(guardScore);
+
+            float total = waltroy + deasor;
+            if (total > 0.95f)
+            {
+                waltroy = waltroy / total * 0.95f;
+                deasor = deasor / total * 0.95f;
+            }
+
+            stacker = 1f - waltroy - deasor;
+            if (roll < stacker)
+            {
                 return Utility.EnumManager.MonsterKind.Stacker;
             }
 
-            if (gameSeconds < 480f)
-            {
-                return roll < 0.75f
-                    ? Utility.EnumManager.MonsterKind.Stacker
-                    : Utility.EnumManager.MonsterKind.Waltroy;
-            }
-
-            if (roll < 0.5f)
-            {
-                return Utility.EnumManager.MonsterKind.Stacker;
-            }
-
-            return roll < 0.8f
+            return roll < stacker + waltroy
                 ? Utility.EnumManager.MonsterKind.Waltroy
                 : Utility.EnumManager.MonsterKind.Deasor;
+        }
+
+        /// <summary>
+        /// ASA: the role the adaptive window settled on. Called only for a non-Balanced profile — a
+        /// Balanced verdict hands the mix back to the FSA phase table above.
+        /// </summary>
+        public static Utility.EnumManager.MonsterKind PickMonsterKind(AdaptiveProfile profile)
+        {
+            switch (profile)
+            {
+                case AdaptiveProfile.WallCamp:
+                    return Utility.EnumManager.MonsterKind.Waltroy;
+                case AdaptiveProfile.GuardReliant:
+                    return Utility.EnumManager.MonsterKind.Deasor;
+                case AdaptiveProfile.StatueCamp:
+                    // GDD §14: turtle play (camping the statue) pulls the siege role, not more swarm.
+                    return Utility.EnumManager.MonsterKind.Waltroy;
+                default:
+                    return Utility.EnumManager.MonsterKind.Stacker;
+            }
         }
 
         /// <summary>Reference game: max(40, 180 - minutes * 14) frames between spawns.</summary>

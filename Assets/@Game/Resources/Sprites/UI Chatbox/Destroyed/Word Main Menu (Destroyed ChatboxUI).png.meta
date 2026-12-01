@@ -1,0 +1,340 @@
+fileFormatVersion: 2
+guid: b646dd40c9d933248aa9bc6e8fd75d05
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2152361487751288823
+    second: Word Main Menu (Destroyed ChatboxUI)_0
+  - first:
+      213: -2578341530245117387
+    second: Word Main Menu (Destroyed ChatboxUI)_1
+  - first:
+      213: -1482110909911912392
+    second: Word Main Menu (Destroyed ChatboxUI)_2
+  - first:
+      213: 6774304281135512376
+    second: Word Main Menu (Destroyed ChatboxUI)_3
+  - first:
+      213: 5185266442336924908
+    second: Word Main Menu (Destroyed ChatboxUI)_4
+  - first:
+      213: -336205637756316119
+    second: Word Main Menu (Destroyed ChatboxUI)_5
+  - first:
+      213: 9132930551921296955
+    second: Word Main Menu (Destroyed ChatboxUI)_6
+  - first:
+      213: 957568911461104769
+    second: Word Main Menu (Destroyed ChatboxUI)_7
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Word Main Menu (Destroyed ChatboxUI)_0
+      rect:
+        serializedVersion: 2
+        x: 494
+        y: 577
+        width: 25
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9086a5e61a64122e0800000000000000
+      internalID: -2152361487751288823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Word Main Menu (Destroyed ChatboxUI)_1
+      rect:
+        serializedVersion: 2
+        x: 520
+        y: 577
+        width: 24
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53a4a14f904e73cd0800000000000000
+      internalID: -2578341530245117387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Word Main Menu (Destroyed ChatboxUI)_2
+      rect:
+        serializedVersion: 2
+        x: 545
+        y: 577
+        width: 6
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83038f0eafb7e6be0800000000000000
+      internalID: -1482110909911912392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Word Main Menu (Destroyed ChatboxUI)_3
+      rect:
+        serializedVersion: 2
+        x: 553
+        y: 577
+        width: 21
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83b7d751ad9230e50800000000000000
+      internalID: 6774304281135512376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Word Main Menu (Destroyed ChatboxUI)_4
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 577
+        width: 25
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce4fe394b54c5f740800000000000000
+      internalID: 5185266442336924908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Word Main Menu (Destroyed ChatboxUI)_5
+      rect:
+        serializedVersion: 2
+        x: 613
+        y: 577
+        width: 20
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9261d06f0ce855bf0800000000000000
+      internalID: -336205637756316119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Word Main Menu (Destroyed ChatboxUI)_6
+      rect:
+        serializedVersion: 2
+        x: 635
+        y: 577
+        width: 21
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b36c499d2ffaebe70800000000000000
+      internalID: 9132930551921296955
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Word Main Menu (Destroyed ChatboxUI)_7
+      rect:
+        serializedVersion: 2
+        x: 658
+        y: 577
+        width: 21
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18cb89ff9d7f94d00800000000000000
+      internalID: 957568911461104769
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Word Main Menu (Destroyed ChatboxUI)_0: -2152361487751288823
+      Word Main Menu (Destroyed ChatboxUI)_1: -2578341530245117387
+      Word Main Menu (Destroyed ChatboxUI)_2: -1482110909911912392
+      Word Main Menu (Destroyed ChatboxUI)_3: 6774304281135512376
+      Word Main Menu (Destroyed ChatboxUI)_4: 5185266442336924908
+      Word Main Menu (Destroyed ChatboxUI)_5: -336205637756316119
+      Word Main Menu (Destroyed ChatboxUI)_6: 9132930551921296955
+      Word Main Menu (Destroyed ChatboxUI)_7: 957568911461104769
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

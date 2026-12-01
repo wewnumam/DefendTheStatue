@@ -13,7 +13,9 @@ namespace ProjectTA.Module.Build
             Subscribe<StatueUpgradedMessage>(_build.OnStatueUpgraded);
             Subscribe<PlayerStatsChangedMessage>(_build.OnPlayerStatsChanged);
             Subscribe<TowerBuiltMessage>(_build.OnTowerBuilt);
+            Subscribe<TowerDestroyedMessage>(_build.OnTowerDestroyed);
             Subscribe<WallSegmentBuiltMessage>(_build.OnWallSegmentBuilt);
+            Subscribe<WallDestroyedMessage>(_build.OnWallDestroyed);
             Subscribe<TrapBuiltMessage>(_build.OnTrapBuilt);
             Subscribe<GuardBuiltMessage>(_build.OnGuardBuilt);
             Subscribe<CheatToggledMessage>(_build.OnCheatToggled);
@@ -27,7 +29,9 @@ namespace ProjectTA.Module.Build
             Unsubscribe<StatueUpgradedMessage>(_build.OnStatueUpgraded);
             Unsubscribe<PlayerStatsChangedMessage>(_build.OnPlayerStatsChanged);
             Unsubscribe<TowerBuiltMessage>(_build.OnTowerBuilt);
+            Unsubscribe<TowerDestroyedMessage>(_build.OnTowerDestroyed);
             Unsubscribe<WallSegmentBuiltMessage>(_build.OnWallSegmentBuilt);
+            Unsubscribe<WallDestroyedMessage>(_build.OnWallDestroyed);
             Unsubscribe<TrapBuiltMessage>(_build.OnTrapBuilt);
             Unsubscribe<GuardBuiltMessage>(_build.OnGuardBuilt);
             Unsubscribe<CheatToggledMessage>(_build.OnCheatToggled);

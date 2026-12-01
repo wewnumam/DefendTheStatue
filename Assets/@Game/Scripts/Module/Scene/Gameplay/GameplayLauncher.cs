@@ -8,6 +8,7 @@ using ProjectTA.Module.Tutorial;
 using ProjectTA.Utility;
 using ProjectTA.Module.Input;
 using ProjectTA.Module.PlayerCharacter;
+using UnityEngine;
 using ProjectTA.Module.GameConstants;
 using ProjectTA.Module.SaveSystem;
 using ProjectTA.Module.BulletPool;
@@ -128,6 +129,10 @@ namespace ProjectTA.Scene.Gameplay
 
         protected override IEnumerator LaunchScene()
         {
+            // A monster walks straight at the statue, so any solid collider it meets would pin it for
+            // good. Trees keep blocking the player and eating arrows; only the walk ignores them.
+            Physics2D.IgnoreLayerCollision(TagManager.LAYER_TREE, TagManager.LAYER_MONSTER, true);
+
             EnsureEventSystem();
             Publish(new GameStateMessage(EnumManager.GameState.Playing));
 
@@ -188,6 +193,7 @@ namespace ProjectTA.Scene.Gameplay
             _teleport.InitModel(_gameConstants.Model);
             _teleport.SetView(_view.TeleportView);
             _teleport.SetPlayerTransform(_view.PlayerCharacterView.transform);
+            _adaptiveAi.InitModel(_gameConstants.Model);
             _adaptiveAi.SetPlayerTransform(_view.PlayerCharacterView.transform);
             _hud.InitModel(_gameConstants.Model);
             _hud.SetView(_view.HudView);

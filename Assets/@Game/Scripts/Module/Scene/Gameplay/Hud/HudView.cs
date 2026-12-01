@@ -86,6 +86,16 @@ namespace ProjectTA.Module.Hud
         private const int SkillColumns = 4;
         private const float SkillBoxSize = 56f;
         private const float SkillBoxGap = 6f;
+
+        /// <summary>
+        /// GDD §15 bar, one row at the bottom centre: bow 4-3-2-1 | weapon | sword 1-2-3-4. Numbers sit
+        /// under their tile and the side that is not in hand is drawn dark, so the strip reads as
+        /// "distance from the weapon in your hand" in both directions.
+        /// </summary>
+        private const float SkillRowBaseline = 44f;
+
+        /// <summary>Centre-to-first-box distance, so the bigger weapon tile fits between the two wings.</summary>
+        private const float FirstBoxOffset = WeaponTileSize * 0.5f + SkillBoxGap + SkillBoxSize * 0.5f;
         private const string SkillIconRoot = "Sprites/UI Skill Icon/UI ICON/";
         private const string LockIconPath = "Sprites/UI Skill Icon/UI Skill Lock atau off/Lock (Gembok)";
         private const string BoxFillPath = "Sprites/UI Skill Icon/UI Skill Unlocked atau On/fill";
@@ -175,6 +185,12 @@ namespace ProjectTA.Module.Hud
         private const float GaugeSize = 88f;
         private const float GaugeGap = 10f;
 
+        /// <summary>
+        /// Radius of each ring as a fraction of <see cref="GaugeSize"/>: [HP, ST, MP]. Stamina sits in the
+        /// core, HP wraps it, mana is the outside band — one layered donut instead of three separate dials.
+        /// </summary>
+        private static readonly float[] GaugeNesting = { 0.72f, 0.46f, 1f };
+
         private static readonly string[] GaugeFramePaths =
         {
             "Health Bar/Frame (Health)",
@@ -195,6 +211,9 @@ namespace ProjectTA.Module.Hud
         private bool _gaugesBuilt;
 
         private static readonly Color BoxIdle = new Color(0f, 0f, 0f, 0.55f);
+
+        /// <summary>The wing that is not in hand: charcoal, so the strip reads like the reference mockup.</summary>
+        private static readonly Color BoxOffHand = new Color(0.12f, 0.12f, 0.13f, 0.9f);
         private static readonly Color BoxActive = new Color(0.2f, 0.65f, 0.3f, 0.8f);
         private static readonly Color BoxOnCooldown = new Color(0.25f, 0.12f, 0.12f, 0.7f);
         private static readonly Color IconDimmed = new Color(1f, 1f, 1f, 0.35f);
@@ -260,27 +279,44 @@ namespace ProjectTA.Module.Hud
             bool anchored = _gaugeAnchor != null;
             Transform parent = anchored ? _gaugeAnchor : transform;
 
-            for (int i = 0; i < 3; i++)
+            if (anchored)
             {
+                // The scene anchor carries a GridLayoutGroup, and a grid would rewrite every position
+                // set below (inside a zero-size rect). The stack is hand-placed, so the grid goes off.
+                GridLayoutGroup grid = _gaugeAnchor.GetComponent<GridLayoutGroup>();
+                if (grid != null)
+                {
+                    grid.enabled = false;
+                }
+            }
+
+            // Layered donut: stamina is the core, HP wraps it, mana is the outer ring. Each ring is a
+            // filled disc drawn under the smaller one, so only its own band stays visible. Draw order
+            // is outermost first, otherwise a bigger disc would paint over the smaller ones.
+            int[] drawOrder = { 2, 1, 0 };
+            for (int d = 0; d < drawOrder.Length; d++)
+            {
+                int i = drawOrder[d];
+                float scale = GaugeNesting[i];
+                float size = GaugeSize * scale;
+                float inset = (GaugeSize - size) * 0.5f;
+
                 GameObject gauge = new GameObject("Gauge" + GaugeLabels[i], typeof(RectTransform));
                 RectTransform rect = gauge.GetComponent<RectTransform>();
                 rect.SetParent(parent, false);
                 rect.anchorMin = rect.anchorMax = new Vector2(0f, 0f);
                 rect.pivot = new Vector2(0f, 0f);
-                rect.sizeDelta = new Vector2(GaugeSize, GaugeSize);
+                rect.sizeDelta = new Vector2(size, size);
                 // Without an anchor the scene's three 300x80 sliders already sit at the bottom-left
-                // corner, so the round gauges start to their right instead of landing on top of them.
-                rect.anchoredPosition = anchored
-                    ? new Vector2(i * (GaugeSize + GaugeGap), 0f)
-                    : new Vector2(316f + i * (GaugeSize + GaugeGap), 16f);
+                // corner, so the cluster starts to their right instead of landing on top of them.
+                rect.anchoredPosition = new Vector2(
+                    (anchored ? 0f : 316f) + inset,
+                    (anchored ? 0f : 16f) + inset);
 
                 _gaugeFills[i] = CreateRadialFill(rect, GaugeFillPaths[i]);
-                CreateOverlay(rect, "Frame", GaugeFramePaths[i]);
 
-                TMP_Text label = CreateText(
-                    "Label", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(GaugeSize, 20f), 15f);
-                label.rectTransform.SetParent(rect, false);
-                label.text = GaugeLabels[i];
+                // No frame overlay here: the pack's frame art is still a placeholder square, and a
+                // square would paint straight over the ring it was meant to outline.
             }
         }
 
@@ -411,12 +447,14 @@ namespace ProjectTA.Module.Hud
 
                 if (_skillBoxChrome[i] != null)
                 {
-                    _skillBoxChrome[i].enabled = box.Unlocked;
+                    // The gold frame belongs to the weapon in hand; the other wing stays dark.
+                    _skillBoxChrome[i].enabled = box.Unlocked && onWeapon;
                 }
 
                 Color state = box.Active ? BoxActive
                     : cooling ? BoxOnCooldown
-                    : BoxIdle;
+                    : onWeapon ? BoxIdle
+                    : BoxOffHand;
 
                 _skillBoxFrames[i].color = state;
                 if (_skillBoxFills[i] != null)
@@ -445,27 +483,22 @@ namespace ProjectTA.Module.Hud
             GameObject root = new GameObject("SkillBoxes", typeof(RectTransform));
             RectTransform rootRect = root.GetComponent<RectTransform>();
             rootRect.SetParent(transform, false);
-            rootRect.anchorMin = rootRect.anchorMax = new Vector2(1f, 0f);
-            rootRect.pivot = new Vector2(1f, 0f);
-            rootRect.anchoredPosition = new Vector2(-16f, 16f);
+            rootRect.anchorMin = rootRect.anchorMax = new Vector2(0.5f, 0f);
+            rootRect.pivot = new Vector2(0.5f, 0f);
+            rootRect.anchoredPosition = new Vector2(0f, SkillRowBaseline);
             rootRect.sizeDelta = new Vector2(
-                SkillColumns * SkillBoxSize + (SkillColumns - 1) * SkillBoxGap,
-                2f * SkillBoxSize + SkillBoxGap);
+                2f * (FirstBoxOffset + (SkillColumns - 1) * (SkillBoxSize + SkillBoxGap)) + SkillBoxSize,
+                SkillBoxSize);
 
             for (int i = 0; i < SkillBoxCount; i++)
             {
-                int column = i % SkillColumns;
-                int row = i / SkillColumns;
-
                 GameObject box = new GameObject("Skill" + (i + 1), typeof(RectTransform));
                 RectTransform rect = box.GetComponent<RectTransform>();
                 rect.SetParent(rootRect, false);
-                rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
-                rect.pivot = new Vector2(0f, 1f);
+                rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+                rect.pivot = new Vector2(0.5f, 0.5f);
                 rect.sizeDelta = new Vector2(SkillBoxSize, SkillBoxSize);
-                rect.anchoredPosition = new Vector2(
-                    column * (SkillBoxSize + SkillBoxGap),
-                    -row * (SkillBoxSize + SkillBoxGap));
+                rect.anchoredPosition = new Vector2(SkillBoxX(i), 0f);
 
                 _skillBoxFrames[i] = box.AddComponent<Image>();
                 _skillBoxFrames[i].raycastTarget = false;
@@ -502,12 +535,24 @@ namespace ProjectTA.Module.Hud
                 _skillBoxNumbers[i] = CreateBadge(rect, "Number", _skillNumbers[i % 4]);
 
                 _skillBoxTimers[i] = CreateText(
-                    "Timer", new Vector2(0.5f, 0f), new Vector2(0f, 2f), new Vector2(SkillBoxSize, 20f), 16f);
+                    "Timer", new Vector2(0.5f, 1f), new Vector2(0f, -2f), new Vector2(SkillBoxSize, 20f), 16f);
                 _skillBoxTimers[i].rectTransform.SetParent(rect, false);
-                _skillBoxTimers[i].rectTransform.pivot = new Vector2(0.5f, 0f);
-                _skillBoxTimers[i].alignment = TextAlignmentOptions.Bottom;
+                _skillBoxTimers[i].rectTransform.pivot = new Vector2(0.5f, 1f);
+                // The keycap number moved under the tile, so the clock reads from the top edge.
+                _skillBoxTimers[i].alignment = TextAlignmentOptions.Top;
                 _skillBoxTimers[i].text = string.Empty;
             }
+        }
+
+        /// <summary>
+        /// Where one box sits in the strip: sword skills grow to the right (1-2-3-4), bow skills mirror
+        /// to the left (4-3-2-1), so the tile nearest the weapon is always skill 1.
+        /// </summary>
+        private static float SkillBoxX(int boxIndex)
+        {
+            int slot = boxIndex % SkillColumns;
+            float distance = FirstBoxOffset + slot * (SkillBoxSize + SkillBoxGap);
+            return boxIndex < SkillColumns ? distance : -distance;
         }
 
         private void LoadSkillIcons()
@@ -562,15 +607,15 @@ namespace ProjectTA.Module.Hud
             return image;
         }
 
-        /// <summary>Small keycap number in the box's top-left corner: 1-4, repeated for both weapon sets.</summary>
+        /// <summary>Keycap number under its tile, outside the box: 1-4, repeated for both weapon wings.</summary>
         private Image CreateBadge(RectTransform parent, string name, Sprite sprite)
         {
             GameObject go = new GameObject(name, typeof(RectTransform));
             RectTransform rect = go.GetComponent<RectTransform>();
             rect.SetParent(parent, false);
-            rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
-            rect.pivot = new Vector2(0f, 1f);
-            rect.anchoredPosition = new Vector2(2f, -2f);
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.anchoredPosition = new Vector2(0f, -6f);
             rect.sizeDelta = new Vector2(16f, 19f);
 
             Image image = go.AddComponent<Image>();
@@ -600,7 +645,8 @@ namespace ProjectTA.Module.Hud
             rect.SetParent(transform, false);
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
             rect.pivot = new Vector2(0.5f, 0f);
-            rect.anchoredPosition = new Vector2(0f, 52f);
+            // Centred on the skill row, not below it: the bigger tile sits between the two wings.
+            rect.anchoredPosition = new Vector2(0f, SkillRowBaseline - (WeaponTileSize - SkillBoxSize) * 0.5f);
             rect.sizeDelta = new Vector2(WeaponTileSize, WeaponTileSize);
 
             if (_weaponFillArt != null)
@@ -615,8 +661,9 @@ namespace ProjectTA.Module.Hud
                 CreateStretched(rect, "Frame", _weaponFrameArt);
             }
 
-            CreateArrow(rect, "Prev", _weaponArrowLeft, -56f);
-            CreateArrow(rect, "Next", _weaponArrowRight, 56f);
+            // Inside the tile, one arrow each side: outside it they overlapped the wings.
+            CreateArrow(rect, "Prev", _weaponArrowLeft, -22f);
+            CreateArrow(rect, "Next", _weaponArrowRight, 22f);
             SetWeaponIcon(_weapon);
         }
 
@@ -678,9 +725,10 @@ namespace ProjectTA.Module.Hud
             GameObject root = new GameObject("InputHints", typeof(RectTransform));
             RectTransform rect = root.GetComponent<RectTransform>();
             rect.SetParent(transform, false);
-            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
-            rect.pivot = new Vector2(0.5f, 0f);
-            rect.anchoredPosition = Vector2.zero;
+            // Bottom-right corner: the skill strip now owns the bottom centre.
+            rect.anchorMin = rect.anchorMax = new Vector2(1f, 0f);
+            rect.pivot = new Vector2(1f, 0f);
+            rect.anchoredPosition = new Vector2(-24f, 16f);
             rect.sizeDelta = new Vector2(200f, 200f);
 
             _keyImages[0] = CreateHint(rect, "KeyW", _keyIdle[0], new Vector2(0f, 164f), new Vector2(KeyWidth, KeyHeight));

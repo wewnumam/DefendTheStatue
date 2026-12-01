@@ -17,6 +17,7 @@ namespace ProjectTA.Module.GameFlow
             Subscribe<GameStateMessage>(_gameFlow.OnGameState);
             Subscribe<SkillUpgradePanelToggledMessage>(_gameFlow.OnSkillUpgradePanelToggled);
             Subscribe<BossDefeatedMessage>(_gameFlow.OnBossDefeated);
+            Subscribe<ThreatLevelMessage>(_gameFlow.OnThreatLevel);
             Subscribe<CheatToggledMessage>(_gameFlow.OnCheatToggled);
         }
 
@@ -29,6 +30,7 @@ namespace ProjectTA.Module.GameFlow
             Unsubscribe<GameStateMessage>(_gameFlow.OnGameState);
             Unsubscribe<SkillUpgradePanelToggledMessage>(_gameFlow.OnSkillUpgradePanelToggled);
             Unsubscribe<BossDefeatedMessage>(_gameFlow.OnBossDefeated);
+            Unsubscribe<ThreatLevelMessage>(_gameFlow.OnThreatLevel);
             Unsubscribe<CheatToggledMessage>(_gameFlow.OnCheatToggled);
         }
     }

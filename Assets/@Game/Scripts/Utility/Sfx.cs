@@ -90,7 +90,10 @@ namespace ProjectTA.Utility
 
         private static AudioSource NextVoice()
         {
-            if (_voices == null)
+            // The voice root is DontDestroyOnLoad, but the statics outlive it whenever the domain is
+            // kept alive (play-mode tests, "Enter Play Mode Options" with reload off): the cached
+            // wrappers then point at destroyed sources and the next pitch/PlayOneshot throws.
+            if (_voices == null || _voices[0] == null)
             {
                 GameObject root = new GameObject("SfxVoices");
                 Object.DontDestroyOnLoad(root);

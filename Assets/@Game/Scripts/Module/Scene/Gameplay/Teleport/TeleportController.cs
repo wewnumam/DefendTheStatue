@@ -84,6 +84,13 @@ namespace ProjectTA.Module.Teleport
                 return;
             }
 
+            int clicked = _view.FindClickedPod(_model.Pods);
+            if (clicked >= 0)
+            {
+                HandleInteract(clicked);
+                return;
+            }
+
             if (!_view.InteractPressed)
             {
                 return;

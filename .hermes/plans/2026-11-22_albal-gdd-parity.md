@@ -256,6 +256,24 @@ Not done from §21: the 🌳 eating / 💨 fleeing icons on monsters, the yellow
 
 Found while wiring, not fixed: `StatueView.SetRadius` scales its own `transform`, but the `Statue` object it sits on has **no renderer** — the visible ring is the separate root `GodStatueZone` at scale 2. So the "radius reads at a glance" growth has never been visible. Fix is one line (scale the ring instead) but it changes the ring's authored size, so it is a deliberate Editor look, not a blind patch.
 
+**M12 — GDD gap closure 2026-11-30, compiled + EditMode 206 pass / 0 fail.**
+1. Structures are destructible: `TowerState.Health` (40) and `TerritoryState.WallHealth` (100) take monster `StructureDamage` (Stacker 1 / Waltroy 4 / Deasor 1) from `MonsterPoolController.AttackStructures`; `TowerDestroyedMessage` / `WallDestroyedMessage` free the build slot, tear down the body/collider, and E can rebuild it at full health.
+2. Spike traps auto-build in all four wall gaps when a ring's fourth tower lands (`BuildController.TryAutoBuildTraps`).
+3. Berserker stamina is free: `SkillMultipliersMessage` carries a stamina-cost multiplier, so the sword spends nothing while skill 3 runs.
+4. Adaptive §14 now affects spawns, not just stats: `ThreatLevelMessage` carries Turtle/Guard scores; turtle shrinks the spawn interval by up to 40 % and weights Waltroy, guard kills weight Deasor. Kills carry `DamageSource` so GuardScore is the real guard-kill share (shot proxy only before the first guard kill).
+5. Statue panel closes per §15: WASD hold 4 s with progress bar and 2 s/3 s warnings, click/scroll closes, ESC closes instead of pausing.
+6. Teleport §11: select mode pans the camera with WASD (Cinemachine parked, pawn frozen), and pods accept clicks as well as E.
+7. Monster status marks: tree art while a hurt monster seeks food, arrow art while it flees (mind control owns the body).
+8. Scene slow motion is 0.15 (was 0.25); infinite-stamina cheat also fills mana.
+
+**M13 — remaining parity fixes 2026-11-30, compiled + EditMode 216 pass / 0 fail.**
+1. Perimeter guard foundations moved to territory ring 2 (`GuardLayout.GetRingIndex(10)`), so they actually stand outside territory 2 where their target filter looks.
+2. Turtle/statue-camp profile now spawns Waltroys, per GDD §14 (was Stacker, the opposite of the siege effect).
+3. Boss body size 80 is applied from `BossConstants.Size`; `BossView` derives local scale from the idle sprite's native bounds and keeps the phase scale multipliers.
+4. The statue heal-zone ring now scales with the statue radius (it is a sibling renderer, so scaling the Statue object alone never moved it).
+5. A new run clears the adaptive `Profile` and `SpawnRateMultiplier`, so the first minute cannot inherit the previous run's difficulty verdict.
+6. Monster eating/fleeing marks now use dedicated generated `UI Status/Eat` and `UI Status/Flee` sprites instead of borrowing tree/arrow art.
+
 ---
 
 ## 3. Test policy

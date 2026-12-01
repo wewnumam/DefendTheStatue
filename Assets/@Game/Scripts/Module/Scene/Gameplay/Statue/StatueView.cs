@@ -19,6 +19,7 @@ namespace ProjectTA.Module.Statue
         [SerializeField] private float _zoneBlinkSeconds = 0.45f;
 
         private Color _zoneBaseColor = Color.white;
+        private Vector3 _zoneBaseScale = Vector3.one;
         private bool _zoneTainted;
         private float _zoneBlinkElapsed;
 
@@ -27,6 +28,7 @@ namespace ProjectTA.Module.Statue
             if (_zoneRenderer != null)
             {
                 _zoneBaseColor = _zoneRenderer.color;
+                _zoneBaseScale = _zoneRenderer.transform.localScale;
             }
         }
 
@@ -76,6 +78,13 @@ namespace ProjectTA.Module.Statue
         private void SetRadius(float diameter)
         {
             transform.localScale = new Vector3(diameter, diameter, 1f);
+
+            // The visible ring is a sibling object, so scaling this transform alone left it static.
+            if (_zoneRenderer != null)
+            {
+                float factor = _radius > 0f ? diameter / _radius : 1f;
+                _zoneRenderer.transform.localScale = _zoneBaseScale * factor;
+            }
         }
     }
 }

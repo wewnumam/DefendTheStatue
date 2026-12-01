@@ -17,6 +17,7 @@ namespace ProjectTA.Module.Territory
 
         private readonly List<Transform> _rings = new List<Transform>();
         private readonly List<GameObject> _walls = new List<GameObject>();
+        private readonly Dictionary<int, GameObject> _wallBySlot = new Dictionary<int, GameObject>();
 
         public void Refresh(TerritoryModel model)
         {
@@ -40,6 +41,12 @@ namespace ProjectTA.Module.Territory
         /// <summary>A wall was paid for: draw the segment between its two ends.</summary>
         public void AddWall(Vector2 start, Vector2 end, float thickness)
         {
+            AddWall(-1, -1, start, end, thickness);
+        }
+
+        /// <summary>Slot-keyed so destroying one segment leaves the other seven standing.</summary>
+        public void AddWall(int territoryIndex, int segmentIndex, Vector2 start, Vector2 end, float thickness)
+        {
             if (_wallPrefab == null)
             {
                 return;
@@ -58,6 +65,28 @@ namespace ProjectTA.Module.Territory
             wall.transform.localScale = new Vector3(length, thickness, 1f);
 
             _walls.Add(wall);
+            _wallBySlot[SlotKey(territoryIndex, segmentIndex)] = wall;
+        }
+
+        public void RemoveWall(int territoryIndex, int segmentIndex)
+        {
+            int key = SlotKey(territoryIndex, segmentIndex);
+            if (!_wallBySlot.TryGetValue(key, out GameObject wall))
+            {
+                return;
+            }
+
+            _wallBySlot.Remove(key);
+            _walls.Remove(wall);
+            if (wall != null)
+            {
+                Destroy(wall);
+            }
+        }
+
+        private static int SlotKey(int territoryIndex, int segmentIndex)
+        {
+            return territoryIndex * 100 + segmentIndex;
         }
 
         /// <summary>Walls belong to one run; a restart must not leave the old ring standing.</summary>
@@ -72,6 +101,7 @@ namespace ProjectTA.Module.Territory
             }
 
             _walls.Clear();
+            _wallBySlot.Clear();
         }
 
         private Transform EnsureRing(int index, TerritoryState territory)

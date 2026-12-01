@@ -215,7 +215,7 @@ namespace ProjectTA.Module.Guard
                 Publish(new GuardFiredMessage(guard.Position, target));
                 _view?.PlayAttack(shooter, guard.Position, target);
                 Publish(new RequestDamageMonsterMessage(
-                    monsterId, _model.GetDamage(shooter), target));
+                    monsterId, _model.GetDamage(shooter), target, DamageSource.Guard));
             }
         }
 

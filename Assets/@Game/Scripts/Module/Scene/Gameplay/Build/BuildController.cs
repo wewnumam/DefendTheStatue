@@ -158,11 +158,56 @@ namespace ProjectTA.Module.Build
         public void OnTowerBuilt(TowerBuiltMessage message)
         {
             MarkTower(message.TerritoryIndex, message.CornerIndex);
+            TryAutoBuildTraps(message.TerritoryIndex);
+        }
+
+        /// <summary>GDD §9: a destroyed tower frees its corner, so E can rebuild it.</summary>
+        public void OnTowerDestroyed(TowerDestroyedMessage message)
+        {
+            if (message.TerritoryIndex >= 0 && message.TerritoryIndex < _unlocked.Length
+                && message.CornerIndex >= 0 && message.CornerIndex < TerritoryState.TowerCount)
+            {
+                _towersBuilt[message.TerritoryIndex, message.CornerIndex] = false;
+            }
         }
 
         public void OnWallSegmentBuilt(WallSegmentBuiltMessage message)
         {
             MarkWall(message.TerritoryIndex, message.SegmentIndex);
+        }
+
+        public void OnWallDestroyed(WallDestroyedMessage message)
+        {
+            if (message.TerritoryIndex >= 0 && message.TerritoryIndex < _unlocked.Length
+                && message.SegmentIndex >= 0 && message.SegmentIndex < TerritoryState.WallSegmentCount)
+            {
+                _wallsBuilt[message.TerritoryIndex, message.SegmentIndex] = false;
+            }
+        }
+
+        /// <summary>
+        /// GDD §9: once all four towers of a ring stand, the spike traps appear in the wall gaps for
+        /// free. Runs from the normal build path and from Build All; a destroyed tower does not remove
+        /// an existing trap, and a rebuilt ring never pays twice.
+        /// </summary>
+        private void TryAutoBuildTraps(int territoryIndex)
+        {
+            if (territoryIndex < 0 || territoryIndex >= _unlocked.Length || !AllTowersBuilt(territoryIndex))
+            {
+                return;
+            }
+
+            for (int gap = 0; gap < TerritoryState.TowerCount; gap++)
+            {
+                if (_trapsBuilt[territoryIndex, gap])
+                {
+                    continue;
+                }
+
+                _trapsBuilt[territoryIndex, gap] = true;
+                Publish(new TrapBuiltMessage(
+                    territoryIndex, gap, _layout.GetWallGap(territoryIndex, gap)));
+            }
         }
 
         public void OnTrapBuilt(TrapBuiltMessage message)

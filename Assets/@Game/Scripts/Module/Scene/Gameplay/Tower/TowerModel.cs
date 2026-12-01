@@ -15,6 +15,8 @@ namespace ProjectTA.Module.Tower
             TerritoryIndex = territoryIndex;
             CornerIndex = cornerIndex;
             Constants = constants;
+            MaxHealth = constants.Health;
+            Health = MaxHealth;
         }
 
         public TowerConstants Constants { get; }
@@ -22,6 +24,21 @@ namespace ProjectTA.Module.Tower
         public Vector2 Position { get; }
         public int TerritoryIndex { get; }
         public int CornerIndex { get; }
+        public float MaxHealth { get; }
+        public float Health { get; private set; }
+        public bool IsDestroyed => Health <= 0f;
+
+        /// <summary>GDD §9: a tower has 40 HP. Returns true on the hit that destroys it.</summary>
+        public bool ApplyDamage(float amount)
+        {
+            if (amount <= 0f || IsDestroyed)
+            {
+                return false;
+            }
+
+            Health = Mathf.Max(0f, Health - amount);
+            return IsDestroyed;
+        }
         public float AttackRangeSquared => Constants.AttackRange * Constants.AttackRange;
         public float CooldownRemaining { get; set; }
         public float AimAngle { get; set; }
@@ -73,6 +90,45 @@ namespace ProjectTA.Module.Tower
         public void Add(Vector2 position, int territoryIndex, int cornerIndex)
         {
             _towers.Add(new TowerState(position, territoryIndex, cornerIndex, _constants));
+            SetDataAsDirty();
+        }
+
+        /// <summary>Slot lookup: destruction and rebuild both name a tower by territory + corner.</summary>
+        public int FindIndex(int territoryIndex, int cornerIndex)
+        {
+            for (int i = 0; i < _towers.Count; i++)
+            {
+                if (_towers[i].TerritoryIndex == territoryIndex && _towers[i].CornerIndex == cornerIndex)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
+        /// <summary>GDD §9: returns true when this hit destroyed the tower. Health is untouched on a bad slot.</summary>
+        public bool Damage(int index, float amount, out TowerState tower)
+        {
+            tower = Get(index);
+            if (tower == null)
+            {
+                return false;
+            }
+
+            bool destroyed = tower.ApplyDamage(amount);
+            SetDataAsDirty();
+            return destroyed;
+        }
+
+        public void RemoveAt(int index)
+        {
+            if (index < 0 || index >= _towers.Count)
+            {
+                return;
+            }
+
+            _towers.RemoveAt(index);
             SetDataAsDirty();
         }
 

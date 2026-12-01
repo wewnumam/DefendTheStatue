@@ -308,6 +308,17 @@ namespace ProjectTA.Module.PlayerSkill
                 : 1f;
         }
 
+        /// <summary>GDD §4/§13: berserker swings are free, so the sword pays no stamina while it runs.</summary>
+        public float GetStaminaCostMultiplier(EnumManager.WeaponKind weapon)
+        {
+            if (weapon != EnumManager.WeaponKind.Sword || SkillConstants == null)
+            {
+                return 1f;
+            }
+
+            return IsEffectActive(weapon, EnumManager.SkillSlot.Skill3) ? 0f : 1f;
+        }
+
         /// <summary>Clone mode pins the bow in hand: scroll switching is refused meanwhile.</summary>
         public bool IsWeaponLocked(EnumManager.WeaponKind weapon)
         {

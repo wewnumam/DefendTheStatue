@@ -11,6 +11,13 @@
        
         public const string TAG_PLAYER = "Player";
 
+        /// <summary>
+        /// GDD §6/§10: a tree blocks the player, never the walk. The two physics layers exist only so
+        /// a monster can path through a forest instead of grinding into the first trunk and stopping.
+        /// </summary>
+        public const int LAYER_TREE = 8;
+        public const int LAYER_MONSTER = 9;
+
         public const string ANIM_IDLE = "Idle";
         public const string ANIM_WALK = "Walk";
 

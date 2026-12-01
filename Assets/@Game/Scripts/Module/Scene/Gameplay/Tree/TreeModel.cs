@@ -205,30 +205,47 @@ namespace ProjectTA.Module.Tree
             return true;
         }
 
-        /// <summary>Reference sword swing's findNearestTree + damageTree: every tree inside the radius takes the hit.</summary>
+        /// <summary>
+        /// Reference sword swing: findNearestTree + damageTree. One swing picks the nearest tree inside
+        /// the radius — the old radius sweep felled a whole grove with a single click.
+        /// </summary>
         public int DamageArea(Vector2 center, float radius, float amount, List<TreeState> chopped = null, List<TreeState> damaged = null)
         {
             float radiusSquared = radius * radius;
-            int count = 0;
+            TreeState nearest = null;
+            float bestSquared = float.MaxValue;
 
             for (int i = 0; i < _trees.Count; i++)
             {
                 TreeState tree = _trees[i];
-                if (!tree.CanHeal || (tree.Position - center).sqrMagnitude > radiusSquared)
+                if (!tree.CanHeal)
                 {
                     continue;
                 }
 
-                damaged?.Add(tree);
-
-                if (Damage(tree.Id, amount))
+                float squared = (tree.Position - center).sqrMagnitude;
+                if (squared > radiusSquared || squared >= bestSquared)
                 {
-                    chopped?.Add(tree);
-                    count++;
+                    continue;
                 }
+
+                bestSquared = squared;
+                nearest = tree;
             }
 
-            return count;
+            if (nearest == null)
+            {
+                return 0;
+            }
+
+            damaged?.Add(nearest);
+            if (!Damage(nearest.Id, amount))
+            {
+                return 0;
+            }
+
+            chopped?.Add(nearest);
+            return 1;
         }
 
         /// <summary>Reference respawnTimer: a chopped tree grows back after its cooldown.</summary>

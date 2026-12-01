@@ -25,6 +25,9 @@ namespace ProjectTA.Module.Boss
         [SerializeField] private float _phase2Scale = 1.1f;
         [SerializeField] private float _phase3Scale = 1.25f;
 
+        /// <summary>GDD §8 boss size 80, applied to the sprite's longer world-space side.</summary>
+        private float _baseSize = 80f;
+
         [Header("Poses")]
         [SerializeField] private float _poseHoldSeconds = 0.25f;
 
@@ -50,6 +53,15 @@ namespace ProjectTA.Module.Boss
         public void SetCallback(UnityAction<float> onTick)
         {
             _onTick = onTick;
+        }
+
+        /// <summary>GDD §8: the body is 80 across. Scale is derived from the sprite's native bounds.</summary>
+        public void SetBaseSize(float size)
+        {
+            if (size > 0f)
+            {
+                _baseSize = size;
+            }
         }
 
         private void Awake()
@@ -92,14 +104,22 @@ namespace ProjectTA.Module.Boss
         {
             EnsureRenderer();
             _phaseColor = phase >= 3 ? _phase3Color : phase == 2 ? _phase2Color : _phase1Color;
-            float scale = phase >= 3 ? _phase3Scale : phase == 2 ? _phase2Scale : 1f;
+            float phaseScale = phase >= 3 ? _phase3Scale : phase == 2 ? _phase2Scale : 1f;
+            float nativeSize = 1f;
+            if (_renderer != null && _renderer.sprite != null)
+            {
+                Vector3 bounds = _renderer.sprite.bounds.size;
+                nativeSize = Mathf.Max(bounds.x, bounds.y);
+            }
+
+            float bodyScale = nativeSize > 0.0001f ? _baseSize / nativeSize : 1f;
 
             if (_renderer != null)
             {
                 _renderer.color = _phaseColor;
             }
 
-            transform.localScale = Vector3.one * scale;
+            transform.localScale = Vector3.one * (bodyScale * phaseScale);
         }
 
         public void PlayAttack()

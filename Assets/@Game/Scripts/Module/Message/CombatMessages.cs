@@ -179,14 +179,23 @@ namespace ProjectTA.Message
     public struct SkillMultipliersMessage
     {
         public SkillMultipliersMessage(float speed, float damage, float attackCooldown)
+            : this(speed, damage, attackCooldown, 1f)
+        {
+        }
+
+        public SkillMultipliersMessage(float speed, float damage, float attackCooldown, float staminaCost)
         {
             SpeedMultiplier = speed;
             DamageMultiplier = damage;
             AttackCooldownMultiplier = attackCooldown;
+            StaminaCostMultiplier = staminaCost;
         }
 
         public float SpeedMultiplier { get; }
         public float DamageMultiplier { get; }
         public float AttackCooldownMultiplier { get; }
+
+        /// <summary>GDD §4/§13: berserker swings cost no stamina, so this drops to 0 while it runs.</summary>
+        public float StaminaCostMultiplier { get; }
     }
 }

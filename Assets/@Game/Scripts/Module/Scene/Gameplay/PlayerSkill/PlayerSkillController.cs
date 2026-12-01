@@ -245,7 +245,8 @@ namespace ProjectTA.Module.PlayerSkill
             Publish(new SkillMultipliersMessage(
                 _model.GetSpeedMultiplier(_weapon),
                 _model.GetDamageMultiplier(_weapon),
-                _model.GetAttackCooldownMultiplier(_weapon)));
+                _model.GetAttackCooldownMultiplier(_weapon),
+                _model.GetStaminaCostMultiplier(_weapon)));
         }
 
         public void OnRequestCastSkill(RequestCastSkillMessage message)

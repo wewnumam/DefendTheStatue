@@ -20,6 +20,11 @@ namespace ProjectTA.Module.Territory
         public const int WallSegmentCount = 8;
 
         public TerritoryState(int index, string name, float width, float height, bool unlocked)
+            : this(index, name, width, height, unlocked, 100f)
+        {
+        }
+
+        public TerritoryState(int index, string name, float width, float height, bool unlocked, float wallHealth)
         {
             Index = index;
             Name = name;
@@ -28,6 +33,8 @@ namespace ProjectTA.Module.Territory
             Unlocked = unlocked;
             TowersBuilt = new bool[TowerCount];
             WallSegmentsBuilt = new bool[WallSegmentCount];
+            WallHealth = new float[WallSegmentCount];
+            WallMaxHealth = Mathf.Max(1f, wallHealth);
         }
 
         public int Index { get; }
@@ -37,6 +44,10 @@ namespace ProjectTA.Module.Territory
         public bool Unlocked { get; private set; }
         public bool[] TowersBuilt { get; }
         public bool[] WallSegmentsBuilt { get; }
+
+        /// <summary>GDD §9: every wall segment carries 100 HP.</summary>
+        public float[] WallHealth { get; }
+        public float WallMaxHealth { get; }
 
         public float HalfWidth => Width * 0.5f;
         public float HalfHeight => Height * 0.5f;
@@ -64,7 +75,42 @@ namespace ProjectTA.Module.Territory
             if (segmentIndex >= 0 && segmentIndex < WallSegmentCount)
             {
                 WallSegmentsBuilt[segmentIndex] = true;
+                WallHealth[segmentIndex] = WallMaxHealth;
             }
+        }
+
+        /// <summary>GDD §9: returns true on the hit that destroys the wall. A rebuilt segment starts full.</summary>
+        public bool ApplyWallDamage(int segmentIndex, float amount)
+        {
+            if (segmentIndex < 0 || segmentIndex >= WallSegmentCount || !WallSegmentsBuilt[segmentIndex])
+            {
+                return false;
+            }
+
+            if (amount <= 0f || WallHealth[segmentIndex] <= 0f)
+            {
+                return false;
+            }
+
+            WallHealth[segmentIndex] = Mathf.Max(0f, WallHealth[segmentIndex] - amount);
+            if (WallHealth[segmentIndex] > 0f)
+            {
+                return false;
+            }
+
+            WallSegmentsBuilt[segmentIndex] = false;
+            return true;
+        }
+
+        public void ClearWallSegment(int segmentIndex)
+        {
+            if (segmentIndex < 0 || segmentIndex >= WallSegmentCount)
+            {
+                return;
+            }
+
+            WallSegmentsBuilt[segmentIndex] = false;
+            WallHealth[segmentIndex] = 0f;
         }
 
         private static int CountTrue(bool[] flags)
@@ -115,7 +161,8 @@ namespace ProjectTA.Module.Territory
             for (int i = 0; i < _layout.RingCount; i++)
             {
                 Vector2 size = _layout.GetRingSize(i);
-                _territories.Add(new TerritoryState(i, $"Wilayah {i + 1}", size.x, size.y, i == 0));
+                _territories.Add(new TerritoryState(
+                    i, $"Wilayah {i + 1}", size.x, size.y, i == 0, _layout.Constants.WallHealth));
             }
 
             SetDataAsDirty();
@@ -167,6 +214,25 @@ namespace ProjectTA.Module.Territory
 
             territory.MarkWallSegmentBuilt(segmentIndex);
             SetDataAsDirty();
+        }
+
+        /// <summary>GDD §9: returns true when the segment breaks. The wall is gone until it is rebuilt.</summary>
+        public bool DamageWall(int index, int segmentIndex, float amount)
+        {
+            TerritoryState territory = Get(index);
+            if (territory == null)
+            {
+                return false;
+            }
+
+            bool destroyed = territory.ApplyWallDamage(segmentIndex, amount);
+            if (destroyed)
+            {
+                territory.ClearWallSegment(segmentIndex);
+            }
+
+            SetDataAsDirty();
+            return destroyed;
         }
 
         /// <summary>Reference game: the outermost territory with any wall built, else -1.</summary>

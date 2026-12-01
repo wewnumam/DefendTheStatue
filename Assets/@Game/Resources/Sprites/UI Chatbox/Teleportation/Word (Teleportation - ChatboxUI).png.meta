@@ -1,0 +1,470 @@
+fileFormatVersion: 2
+guid: 13292e83b3fdd074fa1437b83957b673
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7295388002046447109
+    second: Word (Teleportation - ChatboxUI)_0
+  - first:
+      213: -8325157877559384360
+    second: Word (Teleportation - ChatboxUI)_1
+  - first:
+      213: 6352513564938225253
+    second: Word (Teleportation - ChatboxUI)_2
+  - first:
+      213: -6930564778386649137
+    second: Word (Teleportation - ChatboxUI)_3
+  - first:
+      213: -308830903116831051
+    second: Word (Teleportation - ChatboxUI)_4
+  - first:
+      213: 3529640743369254346
+    second: Word (Teleportation - ChatboxUI)_5
+  - first:
+      213: 8394465628609587689
+    second: Word (Teleportation - ChatboxUI)_6
+  - first:
+      213: 6199618458480928110
+    second: Word (Teleportation - ChatboxUI)_7
+  - first:
+      213: 570468045508954945
+    second: Word (Teleportation - ChatboxUI)_8
+  - first:
+      213: -3673962858977095472
+    second: Word (Teleportation - ChatboxUI)_9
+  - first:
+      213: -3344117538357656565
+    second: Word (Teleportation - ChatboxUI)_10
+  - first:
+      213: -6250982657465328883
+    second: Word (Teleportation - ChatboxUI)_11
+  - first:
+      213: -8474314331638320778
+    second: Word (Teleportation - ChatboxUI)_12
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Word (Teleportation - ChatboxUI)_0
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 803
+        width: 26
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf1ff57c34391ca90800000000000000
+      internalID: -7295388002046447109
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Word (Teleportation - ChatboxUI)_1
+      rect:
+        serializedVersion: 2
+        x: 433
+        y: 803
+        width: 24
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d62709d409177c80800000000000000
+      internalID: -8325157877559384360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Word (Teleportation - ChatboxUI)_2
+      rect:
+        serializedVersion: 2
+        x: 460
+        y: 803
+        width: 21
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5664ef42e69a82850800000000000000
+      internalID: 6352513564938225253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Word (Teleportation - ChatboxUI)_3
+      rect:
+        serializedVersion: 2
+        x: 483
+        y: 803
+        width: 24
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fcf0e63cd00b1df90800000000000000
+      internalID: -6930564778386649137
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Word (Teleportation - ChatboxUI)_4
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 803
+        width: 25
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b6ee0c0eefc6bbf0800000000000000
+      internalID: -308830903116831051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Word (Teleportation - ChatboxUI)_5
+      rect:
+        serializedVersion: 2
+        x: 537
+        y: 802
+        width: 31
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac525452e8dcbf030800000000000000
+      internalID: 3529640743369254346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Word (Teleportation - ChatboxUI)_6
+      rect:
+        serializedVersion: 2
+        x: 570
+        y: 803
+        width: 28
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e9208073022f7470800000000000000
+      internalID: 8394465628609587689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Word (Teleportation - ChatboxUI)_7
+      rect:
+        serializedVersion: 2
+        x: 597
+        y: 803
+        width: 26
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e65e5b81428790650800000000000000
+      internalID: 6199618458480928110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Word (Teleportation - ChatboxUI)_8
+      rect:
+        serializedVersion: 2
+        x: 618
+        y: 803
+        width: 30
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14bc5483aa5bae700800000000000000
+      internalID: 570468045508954945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Word (Teleportation - ChatboxUI)_9
+      rect:
+        serializedVersion: 2
+        x: 643
+        y: 803
+        width: 26
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d011b8ce36730dc0800000000000000
+      internalID: -3673962858977095472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Word (Teleportation - ChatboxUI)_10
+      rect:
+        serializedVersion: 2
+        x: 670
+        y: 803
+        width: 7
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b04c90711de4791d0800000000000000
+      internalID: -3344117538357656565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Word (Teleportation - ChatboxUI)_11
+      rect:
+        serializedVersion: 2
+        x: 680
+        y: 802
+        width: 31
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0bd6a4646c0049a0800000000000000
+      internalID: -6250982657465328883
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Word (Teleportation - ChatboxUI)_12
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 803
+        width: 26
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67132b3a300356a80800000000000000
+      internalID: -8474314331638320778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Word (Teleportation - ChatboxUI)_0: -7295388002046447109
+      Word (Teleportation - ChatboxUI)_1: -8325157877559384360
+      Word (Teleportation - ChatboxUI)_10: -3344117538357656565
+      Word (Teleportation - ChatboxUI)_11: -6250982657465328883
+      Word (Teleportation - ChatboxUI)_12: -8474314331638320778
+      Word (Teleportation - ChatboxUI)_2: 6352513564938225253
+      Word (Teleportation - ChatboxUI)_3: -6930564778386649137
+      Word (Teleportation - ChatboxUI)_4: -308830903116831051
+      Word (Teleportation - ChatboxUI)_5: 3529640743369254346
+      Word (Teleportation - ChatboxUI)_6: 8394465628609587689
+      Word (Teleportation - ChatboxUI)_7: 6199618458480928110
+      Word (Teleportation - ChatboxUI)_8: 570468045508954945
+      Word (Teleportation - ChatboxUI)_9: -3673962858977095472
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

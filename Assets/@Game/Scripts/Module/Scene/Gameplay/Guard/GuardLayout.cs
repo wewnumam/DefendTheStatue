@@ -19,10 +19,15 @@ namespace ProjectTA.Module.Guard
 
         /// <summary>
         /// Where the foundations stand: level 3 on the inner ring, level 5 on the ring between territories
-        /// 1 and 2, level 10 on territory 2's outer edge (same ring, drawn outward).
+        /// 1 and 2, level 10 outside territory 2 (the perimeter).
         /// </summary>
         public int GetRingIndex(int foundationLevel)
         {
+            if (foundationLevel >= 10)
+            {
+                return 2;
+            }
+
             return foundationLevel >= 5 ? 1 : 0;
         }
 

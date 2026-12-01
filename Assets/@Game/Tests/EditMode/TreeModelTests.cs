@@ -98,6 +98,26 @@ namespace ProjectTA.Tests.EditMode
         }
 
         [Test]
+        public void DamageArea_ChopsOnlyTheNearestTreeInTheSwing()
+        {
+            TreeModel model = new TreeModel();
+            model.Add(Vector2.zero, 0);
+            model.Add(new Vector2(10f, 0f), 0);
+            model.Add(new Vector2(20f, 0f), 0);
+            var chopped = new List<TreeState>();
+            var damaged = new List<TreeState>();
+
+            int count = model.DamageArea(new Vector2(12f, 0f), 60f, 999f, chopped, damaged);
+
+            Assert.That(count, Is.EqualTo(1), "one swing is one tree, not the whole grove");
+            Assert.That(chopped.Count, Is.EqualTo(1));
+            Assert.That(chopped[0].Position, Is.EqualTo(new Vector2(10f, 0f)));
+            Assert.That(damaged.Count, Is.EqualTo(1));
+            Assert.That(model.Trees[0].IsDestroyed, Is.False);
+            Assert.That(model.Trees[2].IsDestroyed, Is.False);
+        }
+
+        [Test]
         public void TickRespawn_RevivesAChoppedTreeAfterItsCooldown()
         {
             TreeModel model = new TreeModel();

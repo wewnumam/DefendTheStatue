@@ -188,6 +188,21 @@ namespace ProjectTA.Module.Monster
             AttackCooldown = AttackIntervalSeconds;
             return true;
         }
+
+        /// <summary>
+        /// GDD §7/§9: a wall or tower in reach is chewed instead of walking on. Shares the bite clock
+        /// with the statue, so a monster next to both never lands two hits in one interval.
+        /// </summary>
+        public bool TryAttackStructure(float distance)
+        {
+            if (IsDead || IsMindControlled || IsRetreating || distance > AttackReach || AttackCooldown > 0f)
+            {
+                return false;
+            }
+
+            AttackCooldown = AttackIntervalSeconds;
+            return true;
+        }
     }
 
     /// <summary>

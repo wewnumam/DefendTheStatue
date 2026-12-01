@@ -26,6 +26,10 @@ namespace ProjectTA.Module.Monster
         private readonly List<int> _hitIds = new List<int>();
         private readonly List<int> _removedIds = new List<int>();
         private readonly List<int> _attackedIds = new List<int>();
+        private readonly Dictionary<int, DamageSource> _lastHitSource = new Dictionary<int, DamageSource>();
+
+        /// <summary>Live positions, reused each tick by <see cref="MonsterPositionsMessage"/>.</summary>
+        private readonly List<MonsterPosition> _positions = new List<MonsterPosition>();
 
         /// <summary>
         /// The pool's own copy of the slow zones. A field is one small struct and both copies are fed by
@@ -43,6 +47,51 @@ namespace ProjectTA.Module.Monster
 
         private TreeConstants _treeConstants;
         private bool _oneHitKill;
+
+        /// <summary>
+        /// GDD §7/§9: walls and towers are targets too. The pool mirrors only what it needs to aim at —
+        /// slot ids, endpoints and whether the body still stands. Health stays in the owning module.
+        /// </summary>
+        private readonly List<StructureTarget> _structures = new List<StructureTarget>();
+
+        private readonly struct StructureTarget
+        {
+            public StructureTarget(bool isTower, int territoryIndex, int slotIndex, Vector2 start, Vector2 end)
+            {
+                IsTower = isTower;
+                TerritoryIndex = territoryIndex;
+                SlotIndex = slotIndex;
+                Start = start;
+                End = end;
+            }
+
+            public bool IsTower { get; }
+            public int TerritoryIndex { get; }
+            public int SlotIndex { get; }
+            public Vector2 Start { get; }
+            public Vector2 End { get; }
+
+            public Vector2 Midpoint => (Start + End) * 0.5f;
+
+            /// <summary>Point-to-segment for a wall, plain distance for a tower.</summary>
+            public float DistanceTo(Vector2 point)
+            {
+                if (IsTower)
+                {
+                    return Vector2.Distance(point, Start);
+                }
+
+                Vector2 segment = End - Start;
+                float lengthSquared = segment.sqrMagnitude;
+                if (lengthSquared <= 0.0001f)
+                {
+                    return Vector2.Distance(point, Start);
+                }
+
+                float t = Mathf.Clamp01(Vector2.Dot(point - Start, segment) / lengthSquared);
+                return Vector2.Distance(point, Start + segment * t);
+            }
+        }
 
         public void InitModel(IGameConstantsModel gameConstants)
         {
@@ -137,6 +186,9 @@ namespace ProjectTA.Module.Monster
 
                 // GDD §21: the ally body marks a monster under sword skill 4, whatever else it is doing.
                 controller.SetMindControlled(monster.IsMindControlled);
+                controller.SetStatusIcon(
+                    !monster.IsMindControlled && monster.WantsHeal,
+                    !monster.IsMindControlled && monster.IsRetreating);
 
                 float multiplier = _slowFields.GetSpeedMultiplierAt(monster.Position, now);
 
@@ -163,6 +215,23 @@ namespace ProjectTA.Module.Monster
                 controller.TickAnimation(deltaTime);
             }
 
+            // Towers and guards shoot wherever the body stands this tick, so the moved positions go out
+            // as one batch instead of a message per monster per frame.
+            _positions.Clear();
+            for (int i = 0; i < _model.Count; i++)
+            {
+                MonsterState live = _model.Monsters[i];
+                if (!live.IsDead)
+                {
+                    _positions.Add(new MonsterPosition(live.Id, live.Position));
+                }
+            }
+
+            Publish(new MonsterPositionsMessage(_positions));
+
+            // GDD §7/§9: a wall or tower in reach is chewed; the slot owner applies the damage.
+            AttackStructures();
+
             // GDD §5: the statue's heal zone is tainted while anything hostile stands inside it.
             bool tainted = _model.FindNearestInRange(Vector2.zero, StatueHealRadius) >= 0;
             if (tainted != _healZoneTainted)
@@ -178,7 +247,8 @@ namespace ProjectTA.Module.Monster
                 for (int i = 0; i < _allyAttacks.Count; i++)
                 {
                     MonsterModel.AllyAttack attack = _allyAttacks[i];
-                    OnDamageMonster(new RequestDamageMonsterMessage(attack.VictimId, attack.Damage, attack.HitPosition));
+                    OnDamageMonster(new RequestDamageMonsterMessage(
+                        attack.VictimId, attack.Damage, attack.HitPosition, DamageSource.Ally));
                 }
             }
 
@@ -216,6 +286,62 @@ namespace ProjectTA.Module.Monster
                     {
                         biter.PlayAttack();
                     }
+                }
+            }
+        }
+
+        /// <summary>
+        /// GDD §7/§9: every standing wall/tower within a monster's reach takes that role's
+        /// StructureDamage (Stacker 1, Waltroy 4, Deasor 1) once per bite interval.
+        /// </summary>
+        private void AttackStructures()
+        {
+            if (_structures.Count == 0 || _model.Count == 0)
+            {
+                return;
+            }
+
+            for (int i = 0; i < _model.Count; i++)
+            {
+                MonsterState monster = _model.Monsters[i];
+                if (monster.IsDead || monster.IsMindControlled || monster.IsRetreating
+                    || !_bound.TryGetValue(monster.Id, out MonsterController controller))
+                {
+                    continue;
+                }
+
+                StructureTarget best = default;
+                float bestDistance = float.MaxValue;
+                bool found = false;
+
+                for (int s = 0; s < _structures.Count; s++)
+                {
+                    float distance = _structures[s].DistanceTo(monster.Position);
+                    if (distance > monster.AttackReach || distance >= bestDistance)
+                    {
+                        continue;
+                    }
+
+                    best = _structures[s];
+                    bestDistance = distance;
+                    found = true;
+                }
+
+                if (!found || !monster.TryAttackStructure(bestDistance))
+                {
+                    continue;
+                }
+
+                controller.PlayAttack();
+                if (best.IsTower)
+                {
+                    Publish(new RequestTowerDamageMessage(
+                        best.TerritoryIndex, best.SlotIndex, monster.StructureDamage, best.Midpoint));
+                }
+                else
+                {
+                    Publish(new RequestWallDamageMessage(
+                        best.TerritoryIndex, best.SlotIndex, monster.StructureDamage, best.Midpoint));
                 }
             }
         }
@@ -341,6 +467,7 @@ namespace ProjectTA.Module.Monster
             }
 
             _model.ApplyDamage(message.MonsterId, _oneHitKill ? 999999f : message.Amount);
+            _lastHitSource[message.MonsterId] = message.Source;
             ReportHit(message.MonsterId, message.HitPosition);
         }
 
@@ -351,6 +478,7 @@ namespace ProjectTA.Module.Monster
 
             for (int i = 0; i < _hitIds.Count; i++)
             {
+                _lastHitSource[_hitIds[i]] = DamageSource.Player;
                 ReportHit(_hitIds[i], message.HitOrigin);
             }
         }
@@ -375,6 +503,41 @@ namespace ProjectTA.Module.Monster
         public void OnThreatLevel(ThreatLevelMessage message)
         {
             _statMultiplier = Mathf.Clamp(message.MonsterBuff, 1f, AdaptiveAiModel.MaxMonsterBuff);
+        }
+
+        public void OnTowerBuilt(TowerBuiltMessage message)
+        {
+            _structures.Add(new StructureTarget(
+                true, message.TerritoryIndex, message.CornerIndex, message.Position, message.Position));
+        }
+
+        public void OnWallSegmentBuilt(WallSegmentBuiltMessage message)
+        {
+            _structures.Add(new StructureTarget(
+                false, message.TerritoryIndex, message.SegmentIndex, message.Start, message.End));
+        }
+
+        public void OnTowerDestroyed(TowerDestroyedMessage message)
+        {
+            RemoveStructure(message.TerritoryIndex, message.CornerIndex, true);
+        }
+
+        public void OnWallDestroyed(WallDestroyedMessage message)
+        {
+            RemoveStructure(message.TerritoryIndex, message.SegmentIndex, false);
+        }
+
+        private void RemoveStructure(int territoryIndex, int slotIndex, bool isTower)
+        {
+            for (int i = _structures.Count - 1; i >= 0; i--)
+            {
+                StructureTarget target = _structures[i];
+                if (target.IsTower == isTower && target.TerritoryIndex == territoryIndex
+                    && target.SlotIndex == slotIndex)
+                {
+                    _structures.RemoveAt(i);
+                }
+            }
         }
 
         public void OnMindControl(MindControlMessage message)
@@ -419,7 +582,10 @@ namespace ProjectTA.Module.Monster
                 return;
             }
 
-            Publish(new MonsterKilledMessage(monsterId, monster.Position, monster.EssenceValue, monster.Kind));
+            _lastHitSource.TryGetValue(monsterId, out DamageSource source);
+            Publish(new MonsterKilledMessage(
+                monsterId, monster.Position, monster.EssenceValue, monster.Kind, source));
+            _lastHitSource.Remove(monsterId);
 
             _removedIds.Clear();
             _removedIds.Add(monsterId);
@@ -463,6 +629,8 @@ namespace ProjectTA.Module.Monster
             _bound.Clear();
             _slowFields.Clear();
             _trees.Clear();
+            _structures.Clear();
+            _lastHitSource.Clear();
 
             for (int i = 0; i < _pool.Count; i++)
             {

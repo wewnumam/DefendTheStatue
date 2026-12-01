@@ -73,6 +73,13 @@ namespace ProjectTA.Module.GameFlow
                 return;
             }
 
+            // GDD §15: ESC closes the statue panel rather than pausing the run underneath it.
+            if (_isSlowMotion)
+            {
+                Publish(new RequestToggleSkillUpgradePanelMessage());
+                return;
+            }
+
             _isPaused = !_isPaused;
             ApplyTimeScale();
             Publish(new PauseToggledMessage(_isPaused));
@@ -176,8 +183,18 @@ namespace ProjectTA.Module.GameFlow
 
             // Reference spawns always land outside the statue heal radius, so the tougher, richer
             // variant never appears from this path. The flag stays in the message for the boss pass.
-            Utility.EnumManager.MonsterKind kind = BuildRules.PickMonsterKind(_model.GameSeconds, UnityEngine.Random.value);
+            // ASA names the role for the current window; a Balanced verdict leaves the FSA phase mix in charge.
+            Utility.EnumManager.MonsterKind kind = _model.Profile == AdaptiveAi.AdaptiveProfile.Balanced
+                ? BuildRules.PickMonsterKind(
+                    _model.GameSeconds, UnityEngine.Random.value, _model.TurtleScore, _model.GuardScore)
+                : BuildRules.PickMonsterKind(_model.Profile);
             Publish(new RequestSpawnMonsterMessage(position, false, kind));
+        }
+
+        public void OnThreatLevel(ThreatLevelMessage message)
+        {
+            _model.SetAdaptiveScores(message.TurtleScore, message.GuardScore);
+            _model.SetAdaptiveProfile(message.Profile, message.SpawnRateMultiplier);
         }
 
         public void OnWallSegmentBuilt(WallSegmentBuiltMessage message)

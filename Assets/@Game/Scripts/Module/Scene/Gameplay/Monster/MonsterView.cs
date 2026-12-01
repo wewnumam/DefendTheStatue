@@ -70,6 +70,13 @@ namespace ProjectTA.Module.Monster
         private bool _oneShotSpriteActive;
         private bool _isMindControlled;
 
+        /// <summary>GDD §21: 🌳 while a hurt monster seeks a tree, 💨 while it flees.</summary>
+        private SpriteRenderer _statusIcon;
+        private Sprite _eatSprite;
+        private Sprite _fleeSprite;
+        private bool _statusSpritesLoaded;
+        private float _statusIconWorldY;
+
         private int _idleStateHash;
         private int _attackStateHash;
         private int _hitStateHash;
@@ -167,6 +174,11 @@ namespace ProjectTA.Module.Monster
             _oneShotSpriteActive = false;
             _oneShotStateHash = 0;
             _isMindControlled = false;
+            if (_statusIcon != null)
+            {
+                _statusIcon.enabled = false;
+            }
+
             ApplySprite(_kindArt != null ? _kindArt.Idle : null);
         }
 
@@ -200,6 +212,75 @@ namespace ProjectTA.Module.Monster
             }
 
             PlayIdleAnimation();
+        }
+
+        /// <summary>
+        /// GDD §21 status marks. The project has no dedicated icons, so the tree art marks eating and
+        /// the arrow art marks fleeing; both are tinted small sprites above the body. Mind control owns
+        /// the body itself, so the status mark hides while it holds.
+        /// </summary>
+        public void SetStatusIcon(bool eating, bool fleeing)
+        {
+            if (eating || fleeing)
+            {
+                EnsureStatusIcon();
+            }
+
+            if (_statusIcon == null)
+            {
+                return;
+            }
+
+            Sprite sprite = fleeing ? _fleeSprite : eating ? _eatSprite : null;
+            _statusIcon.sprite = sprite;
+            _statusIcon.enabled = sprite != null;
+        }
+
+        private void EnsureStatusIcon()
+        {
+            if (!_statusSpritesLoaded)
+            {
+                _statusSpritesLoaded = true;
+                _eatSprite = LoadFirstSprite("Sprites/UI Status/Eat");
+                _fleeSprite = LoadFirstSprite("Sprites/UI Status/Flee");
+            }
+
+            if (_statusIcon != null || (_eatSprite == null && _fleeSprite == null))
+            {
+                return;
+            }
+
+            var icon = new GameObject("StatusIcon");
+            icon.transform.SetParent(transform, false);
+            icon.transform.localPosition = new Vector3(0f, 1.15f, 0f);
+            _statusIconWorldY = 1.15f * Mathf.Abs(transform.lossyScale.y);
+            Sprite iconSprite = _eatSprite != null ? _eatSprite : _fleeSprite;
+            Vector3 bounds = iconSprite != null ? iconSprite.bounds.size : Vector3.one;
+            float nativeSize = Mathf.Max(0.0001f, Mathf.Max(bounds.x, bounds.y));
+            icon.transform.localScale = Vector3.one * (8f / nativeSize);
+            _statusIcon = icon.AddComponent<SpriteRenderer>();
+            _statusIcon.sortingOrder = 20;
+        }
+
+        /// <summary>
+        /// The mark is UI, not part of the body: keep it upright and directly above the monster when
+        /// the body rotates, instead of letting the parent transform spin it.
+        /// </summary>
+        private void LateUpdate()
+        {
+            if (_statusIcon == null || !_statusIcon.enabled)
+            {
+                return;
+            }
+
+            _statusIcon.transform.rotation = Quaternion.identity;
+            _statusIcon.transform.position = transform.position + Vector3.up * _statusIconWorldY;
+        }
+
+        private static Sprite LoadFirstSprite(string path)
+        {
+            Sprite[] sprites = Resources.LoadAll<Sprite>(path);
+            return sprites != null && sprites.Length > 0 ? sprites[0] : null;
         }
 
         private MonsterKindSprites FindKindArt(Utility.EnumManager.MonsterKind kind)

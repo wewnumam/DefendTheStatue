@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 1431558671854484842}
   - component: {fileID: 3486399222556153383}
   - component: {fileID: 4117201508266571114}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: MonsterView
   m_TagString: Monster
   m_Icon: {fileID: 0}

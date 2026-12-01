@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using Agate.MVC.Base;
 using ProjectTA.Message;
+using ProjectTA.Module.GameConstants;
+using ProjectTA.Module.Territory;
 using ProjectTA.Utility;
 using UnityEngine;
 
@@ -19,12 +21,24 @@ namespace ProjectTA.Module.AdaptiveAi
         private readonly AdaptiveAiModel _model = new AdaptiveAiModel();
         private readonly Dictionary<int, Vector2> _monsterPositions = new Dictionary<int, Vector2>();
 
+        /// <summary>Ring 0 geometry: "inside the walls" is a rectangle, and only the GDD asset knows it.</summary>
+        private Territory.TerritoryLayout _layout = new Territory.TerritoryLayout(new GameConstants.TerritoryConstants());
+
         private Transform _player;
         private float _statueHealthFraction = 1f;
         private float _playerHealthFraction = 1f;
-        private float _lastPublishedBuff = -1f;
 
         public AdaptiveAiModel Model => _model;
+
+        public void InitModel(IGameConstantsModel gameConstants)
+        {
+            if (gameConstants?.GameConstants?.TerritoryConstants == null)
+            {
+                return;
+            }
+
+            _layout = new Territory.TerritoryLayout(gameConstants.GameConstants.TerritoryConstants);
+        }
 
         public void SetPlayerTransform(Transform player)
         {
@@ -43,16 +57,17 @@ namespace ProjectTA.Module.AdaptiveAi
                 IsPlayerNearStatue(),
                 CountMonstersNearStatue(),
                 _statueHealthFraction,
-                _playerHealthFraction);
+                _playerHealthFraction,
+                IsPlayerInsideTerritory());
 
             float buff = _model.MonsterBuff;
-            if (Mathf.Abs(buff - _lastPublishedBuff) < 0.01f)
-            {
-                return;
-            }
-
-            _lastPublishedBuff = buff;
-            Publish(new ThreatLevelMessage(_model.Threat, buff));
+            Publish(new ThreatLevelMessage(
+                _model.Threat,
+                buff,
+                _model.TurtleScore,
+                _model.GuardScore,
+                _model.Profile,
+                _model.SpawnRateMultiplier));
         }
 
         public void OnPlayerStatsChanged(PlayerStatsChangedMessage message)
@@ -68,6 +83,19 @@ namespace ProjectTA.Module.AdaptiveAi
         public void OnMonsterKilled(MonsterKilledMessage message)
         {
             _monsterPositions.Remove(message.MonsterId);
+
+            if (message.Source == DamageSource.Guard)
+            {
+                _model.RegisterGuardKill();
+            }
+            else if (message.Source == DamageSource.Player || message.Source == DamageSource.Trap)
+            {
+                _model.RegisterPlayerKill();
+            }
+            else if (message.Source == DamageSource.Tower || message.Source == DamageSource.Ally)
+            {
+                _model.RegisterOtherKill();
+            }
         }
 
         public void OnMonsterSpawned(MonsterSpawnedMessage message)
@@ -78,11 +106,6 @@ namespace ProjectTA.Module.AdaptiveAi
         public void OnGuardFired(GuardFiredMessage message)
         {
             _model.RegisterGuardShot();
-        }
-
-        public void OnMonsterKilledByPlayer(MonsterKilledMessage message)
-        {
-            _model.RegisterPlayerKill();
         }
 
         public void OnGameState(GameStateMessage message)
@@ -96,12 +119,22 @@ namespace ProjectTA.Module.AdaptiveAi
             _monsterPositions.Clear();
             _statueHealthFraction = 1f;
             _playerHealthFraction = 1f;
-            _lastPublishedBuff = -1f;
         }
 
         private bool IsPlayerNearStatue()
         {
             return ((Vector2)_player.position).sqrMagnitude <= StatuePressureRadius * StatuePressureRadius;
+        }
+
+        /// <summary>
+        /// ASA's "camping behind the walls" signal: inside ring 0's rectangle. The statue radius is a
+        /// separate profile, so the two are reported independently and the window decides between them.
+        /// </summary>
+        private bool IsPlayerInsideTerritory()
+        {
+            Vector2 size = _layout.GetRingSize(0);
+            Vector2 position = _player.position;
+            return Mathf.Abs(position.x) <= size.x * 0.5f && Mathf.Abs(position.y) <= size.y * 0.5f;
         }
 
         private int CountMonstersNearStatue()
