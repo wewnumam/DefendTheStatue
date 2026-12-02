@@ -47,8 +47,9 @@ namespace ProjectTA.Module.Boss
         private float _poseRemaining;
         private bool _showingPose;
         private Color _phaseColor = Color.white;
+        private Rigidbody2D _body;
 
-        public Vector2 Position => transform.position;
+        public Vector2 Position => _body != null ? _body.position : (Vector2)transform.position;
 
         public void SetCallback(UnityAction<float> onTick)
         {
@@ -67,6 +68,7 @@ namespace ProjectTA.Module.Boss
         private void Awake()
         {
             EnsureRenderer();
+            EnsureBody();
         }
 
         private void Update()
@@ -94,8 +96,19 @@ namespace ProjectTA.Module.Boss
             gameObject.SetActive(false);
         }
 
+        /// <summary>
+        /// The body walks every frame, so the collider has to ride a Rigidbody2D. Left as a plain
+        /// collider it is static: with Physics2D.autoSyncTransforms off the arrows kept testing the
+        /// spawn pose and passed straight through the moving boss.
+        /// </summary>
         public void SetPosition(Vector2 position)
         {
+            EnsureBody();
+            if (_body != null)
+            {
+                _body.position = position;
+            }
+
             transform.position = new Vector3(position.x, position.y, 0f);
         }
 
@@ -248,6 +261,24 @@ namespace ProjectTA.Module.Boss
             {
                 _renderer = GetComponent<SpriteRenderer>();
             }
+        }
+
+        /// <summary>Kinematic so nothing pushes the boss: the controller drives it, gravity is off.</summary>
+        private void EnsureBody()
+        {
+            if (_body == null)
+            {
+                _body = GetComponent<Rigidbody2D>();
+            }
+
+            if (_body == null)
+            {
+                _body = gameObject.AddComponent<Rigidbody2D>();
+            }
+
+            _body.bodyType = RigidbodyType2D.Kinematic;
+            _body.gravityScale = 0f;
+            _body.simulated = true;
         }
     }
 }

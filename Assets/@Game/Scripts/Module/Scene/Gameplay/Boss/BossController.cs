@@ -38,12 +38,26 @@ namespace ProjectTA.Module.Boss
             view.Hide();
         }
 
+        private static Vector2 BoundsCenter(Collider2D collider)
+        {
+            return collider != null ? (Vector2)collider.bounds.center : Vector2.zero;
+        }
+
+        private static Vector2 BoundsSize(Collider2D collider)
+        {
+            return collider != null ? (Vector2)collider.bounds.size : Vector2.zero;
+        }
+
         public void OnBossSpawned(BossSpawnedMessage message)
         {
             // No Reset here: a cheat toggled before the boss arrives must survive the spawn.
             _model.Spawn();
             _view.Spawn(_statuePosition + Vector2.up * _model.Constants.SpawnDistance);
             _view.SetPhase(_model.Phase);
+            Collider2D collider = _view.GetComponent<Collider2D>();
+            Debug.Log($"[BOSSDIAG] spawned pos={_view.Position} colliderCenter={BoundsCenter(collider)}"
+                + $" colliderSize={BoundsSize(collider)}"
+                + $" overlapAtSprite={(Physics2D.OverlapPoint(_view.Position) != null ? Physics2D.OverlapPoint(_view.Position).name : "none")}");
             SpawnEscort();
             SpawnSummons();
         }
@@ -59,6 +73,13 @@ namespace ProjectTA.Module.Boss
             Vector2 position = _view.Position;
             Vector2 toStatue = _statuePosition - position;
             float distance = toStatue.magnitude;
+
+            if (Time.frameCount % 60 == 0)
+            {
+                Collider2D collider = _view.GetComponent<Collider2D>();
+                Debug.Log($"[BOSSDIAG] tick pos={position} colliderCenter={BoundsCenter(collider)}"
+                    + $" colliderSize={BoundsSize(collider)} hp={_model.Health} phase={_model.Phase}");
+            }
 
             if (distance > _model.Constants.AttackRange)
             {
@@ -110,6 +131,7 @@ namespace ProjectTA.Module.Boss
 
         public void OnRequestDamageBoss(RequestDamageBossMessage message)
         {
+            Debug.Log($"[BOSSDIAG] boss damage {message.Amount} alive={_model.IsAlive} hp={_model.Health}");
             if (!_model.IsAlive)
             {
                 return;
@@ -133,7 +155,11 @@ namespace ProjectTA.Module.Boss
             }
         }
 
-        /// <summary>The sword hits through the shared area-damage path; the boss is not a pooled monster.</summary>
+        /// <summary>
+        /// The sword hits through the shared area-damage path; the boss is not a pooled monster.
+        /// The reach is measured to the boss's collider, not its centre: the body is ten units across,
+        /// so a point test keeps every swing out of range while the sword is visibly touching it.
+        /// </summary>
         public void OnAreaDamage(RequestAreaDamageMessage message)
         {
             if (!_model.IsAlive || message.Amount <= 0f)
@@ -141,7 +167,10 @@ namespace ProjectTA.Module.Boss
                 return;
             }
 
-            if (Vector2.Distance(_view.Position, message.Center) > message.Radius)
+            Collider2D body = _view.GetComponent<Collider2D>();
+            Vector2 closest = body != null ? body.ClosestPoint(message.Center) : _view.Position;
+
+            if (Vector2.Distance(closest, message.Center) > message.Radius)
             {
                 return;
             }

@@ -96,7 +96,15 @@ namespace ProjectTA.Module.Bullet
             // Sticks where it hit and stays world-space. Parenting it to the target let a pooled
             // monster carry the arrow into its next life: SetActive(false) cancels the despawn and
             // the arrow rides the recycled body forever.
-            transform.position = collision.GetContact(0).point;
+            Vector2 contactPoint = collision.contactCount > 0
+                ? collision.GetContact(0).point
+                : (Vector2)transform.position;
+            transform.position = contactPoint;
+
+            Debug.Log($"[BOSSDIAG] arrow hit '{collision.collider.name}' layer={collision.collider.gameObject.layer}"
+                + $" boss={collision.collider.GetComponentInParent<BossHitbox>() != null}"
+                + $" monster={collision.collider.GetComponentInParent<MonsterHitbox>() != null}"
+                + $" contacts={collision.contactCount}");
 
             if (collision.collider.GetComponentInParent<BossHitbox>() != null)
             {

@@ -175,7 +175,7 @@ MonoBehaviour:
     _damage: 10
     _attackIntervalSeconds: 1
     _speed: 2.5
-    _size: 80
+    _size: 10
     _attackRange: 40
     _spawnDistance: 60
     _summonRadius: 20
