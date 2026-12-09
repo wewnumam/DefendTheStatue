@@ -72,6 +72,7 @@ namespace ProjectTA.Module.PlayerCharacter
             if (_isBlocking && _model.Stamina <= 0f)
             {
                 _isBlocking = false;
+                _view.SetBlocking(false);
             }
 
             _view.SetArrowState(_model.IsInfiniteArrows || _model.Arrows > 0);
@@ -105,11 +106,8 @@ namespace ProjectTA.Module.PlayerCharacter
         {
             if (_weapon == EnumManager.WeaponKind.Sword)
             {
-                if (_model.Stamina > 0f)
-                {
-                    _isBlocking = true;
-                }
-
+                _isBlocking = _model.Stamina > 0f;
+                _view?.SetBlocking(_isBlocking);
                 return;
             }
 
@@ -124,6 +122,7 @@ namespace ProjectTA.Module.PlayerCharacter
             if (_weapon == EnumManager.WeaponKind.Sword)
             {
                 _isBlocking = false;
+                _view?.SetBlocking(false);
                 return;
             }
 

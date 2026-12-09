@@ -13,6 +13,7 @@ namespace ProjectTA.Module.Statue
             Subscribe<RequestStatueDamageMessage>(_statue.OnRequestDamage);
             Subscribe<WallSegmentBuiltMessage>(_statue.OnWallSegmentBuilt);
             Subscribe<MonsterKilledMessage>(_statue.OnMonsterKilled);
+            Subscribe<TrapBuiltMessage>(_statue.OnTrapBuilt);
             Subscribe<GuardBuiltMessage>(_statue.OnGuardBuilt);
             Subscribe<BossDefeatedMessage>(_statue.OnBossDefeated);
             Subscribe<PlayerStatsChangedMessage>(_statue.OnPlayerStatsChanged);
@@ -30,6 +31,7 @@ namespace ProjectTA.Module.Statue
             Unsubscribe<RequestStatueDamageMessage>(_statue.OnRequestDamage);
             Unsubscribe<WallSegmentBuiltMessage>(_statue.OnWallSegmentBuilt);
             Unsubscribe<MonsterKilledMessage>(_statue.OnMonsterKilled);
+            Unsubscribe<TrapBuiltMessage>(_statue.OnTrapBuilt);
             Unsubscribe<GuardBuiltMessage>(_statue.OnGuardBuilt);
             Unsubscribe<BossDefeatedMessage>(_statue.OnBossDefeated);
             Unsubscribe<PlayerStatsChangedMessage>(_statue.OnPlayerStatsChanged);

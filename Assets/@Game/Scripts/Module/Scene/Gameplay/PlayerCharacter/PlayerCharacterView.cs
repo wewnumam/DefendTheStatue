@@ -21,6 +21,7 @@ namespace ProjectTA.Module.PlayerCharacter
         [SerializeField] private Animator _animator;
         [SerializeField] private string _swordIdleState = "Pawn_SwordIdle";
         [SerializeField] private string _swordAttackState = "Pawn_SwordAttack";
+        [SerializeField] private string _swordBlockState = "Pawn_SwordBlock";
         [SerializeField] private string _bowEmptyState = "Pawn_BowEmptyArrow";
         [SerializeField] private string _bowLoadedState = "Pawn_BowLoadedArrow";
 
@@ -50,12 +51,14 @@ namespace ProjectTA.Module.PlayerCharacter
 
         private int _swordIdleStateHash;
         private int _swordAttackStateHash;
+        private int _swordBlockStateHash;
         private int _bowEmptyStateHash;
         private int _bowLoadedStateHash;
         private int _currentStateHash;
 
         private bool _isSwordEquipped = true;
         private bool _hasArrows = true;
+        private bool _isBlocking;
         private bool _isAttacking;
         private bool _attackStateEntered;
 
@@ -66,6 +69,7 @@ namespace ProjectTA.Module.PlayerCharacter
         {
             _swordIdleStateHash = Animator.StringToHash(_swordIdleState);
             _swordAttackStateHash = Animator.StringToHash(_swordAttackState);
+            _swordBlockStateHash = Animator.StringToHash(_swordBlockState);
             _bowEmptyStateHash = Animator.StringToHash(_bowEmptyState);
             _bowLoadedStateHash = Animator.StringToHash(_bowLoadedState);
 
@@ -75,6 +79,46 @@ namespace ProjectTA.Module.PlayerCharacter
         public void SetTickCallback(UnityAction<float> onTick)
         {
             _onTick = onTick;
+        }
+
+        /// <summary>
+        /// GDD §3: right mouse held with the sword up. The raised-guard clip loops while the block is
+        /// on; the bow's right mouse is a charge, so this never overrides the bow art.
+        /// </summary>
+        public void SetBlocking(bool isBlocking)
+        {
+            if (_isBlocking == isBlocking)
+            {
+                return;
+            }
+
+            _isBlocking = isBlocking && _isSwordEquipped;
+
+            if (_isBlocking)
+            {
+                PlayBlockState();
+                return;
+            }
+
+            PlayIdleAnimation();
+        }
+
+        private void PlayBlockState()
+        {
+            if (_animator == null || !_isSwordEquipped)
+            {
+                return;
+            }
+
+            _isAttacking = false;
+
+            if (_currentStateHash == _swordBlockStateHash)
+            {
+                return;
+            }
+
+            _currentStateHash = _swordBlockStateHash;
+            _animator.Play(_swordBlockStateHash, 0, 0f);
         }
 
         /// <summary>
@@ -114,6 +158,12 @@ namespace ProjectTA.Module.PlayerCharacter
 
             _isSwordEquipped = scrollY < 0f;
             _isAttacking = false;
+
+            // The bow has no block; a scroll while holding right mouse must not keep the guard pose.
+            if (!_isSwordEquipped)
+            {
+                _isBlocking = false;
+            }
 
             PlayIdleAnimation();
         }
@@ -160,6 +210,12 @@ namespace ProjectTA.Module.PlayerCharacter
             }
 
             _isAttacking = false;
+
+            if (_isBlocking)
+            {
+                PlayBlockState();
+                return;
+            }
 
             int hash = _isSwordEquipped
                 ? _swordIdleStateHash

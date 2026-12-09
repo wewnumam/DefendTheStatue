@@ -32,15 +32,22 @@ namespace ProjectTA.Module.Territory
             return Constants.GetRingSize(index);
         }
 
-        /// <summary>Territory corners, clockwise from the top-left. Ring is centred on the world origin.</summary>
+        /// <summary>
+        /// Territory corners, clockwise from the top-left. Ring is centred on the world origin, and the
+        /// corner is pulled in towards the statue by <see cref="TerritoryConstants.TowerOffset"/>: the
+        /// reference game stands its towers inside the wall line, not on top of it.
+        /// </summary>
         public Vector2 GetCornerPosition(int territoryIndex, int cornerIndex)
         {
             Vector2 size = GetRingSize(territoryIndex);
             int corner = ((cornerIndex % TerritoryState.TowerCount) + TerritoryState.TowerCount)
                 % TerritoryState.TowerCount;
             Vector2 direction = CornerDirections[corner];
+            float inset = Mathf.Max(0f, Constants.TowerOffset);
 
-            return new Vector2(direction.x * size.x * 0.5f, direction.y * size.y * 0.5f);
+            return new Vector2(
+                direction.x * Mathf.Max(0f, size.x * 0.5f - inset),
+                direction.y * Mathf.Max(0f, size.y * 0.5f - inset));
         }
 
         /// <summary>

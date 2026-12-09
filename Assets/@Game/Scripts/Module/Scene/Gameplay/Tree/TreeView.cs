@@ -62,10 +62,14 @@ namespace ProjectTA.Module.Tree
             Sprite sprite = SpriteFor(kind);
             if (sprite != null)
             {
+                // Kind art carries its own colours; tinting it again muddied the authored red/blue/gold.
                 tree.sprite = sprite;
+                tree.color = Color.white;
             }
-
-            tree.color = ColorFor(kind);
+            else
+            {
+                tree.color = ColorFor(kind);
+            }
 
             // The collider's hitbox needs the id so an arrow can name the tree it hit.
             TreeHitbox hitbox = tree.GetComponent<TreeHitbox>();

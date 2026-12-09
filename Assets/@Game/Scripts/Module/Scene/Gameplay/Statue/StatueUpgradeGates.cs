@@ -40,11 +40,12 @@ namespace ProjectTA.Module.Statue
             int wallsTerritory1,
             int guardsAtLevel5,
             int monstersKilled,
-            bool bossDefeated)
+            bool bossDefeated,
+            int trapsArea1 = 0)
         {
             return BuildRules.CanUpgradeToLevel(
                 nextLevel, wallsTerritory0 >= WallsNeeded, guardsAtLevel3,
-                wallsTerritory1 >= WallsNeeded, guardsAtLevel5, monstersKilled, bossDefeated);
+                wallsTerritory1 >= WallsNeeded, guardsAtLevel5, monstersKilled, bossDefeated, trapsArea1);
         }
 
         /// <summary>GDD §9: eight wall segments per ring.</summary>
@@ -58,18 +59,19 @@ namespace ProjectTA.Module.Statue
             int wallsTerritory1,
             int guardsAtLevel5,
             int monstersKilled,
-            bool bossDefeated)
+            bool bossDefeated,
+            int trapsArea1 = 0)
         {
             switch (nextLevel)
             {
                 case 3:
-                    return new[] { new StatueGateLine("Walls W1", wallsTerritory0, WallsNeeded, wallsTerritory0 >= WallsNeeded) };
+                    return new[] { new StatueGateLine("Area 1 guards", guardsAtLevel3, 3, guardsAtLevel3 >= 3) };
                 case 4:
-                    return new[] { new StatueGateLine("Inner guards", guardsAtLevel3, 3, guardsAtLevel3 >= 3) };
+                    return new[] { new StatueGateLine("Walls area 1", wallsTerritory0, WallsNeeded, wallsTerritory0 >= WallsNeeded) };
                 case 5:
-                    return new[] { new StatueGateLine("Walls W2", wallsTerritory1, WallsNeeded, wallsTerritory1 >= WallsNeeded) };
+                    return new[] { new StatueGateLine("Traps area 1", trapsArea1, BuildRules.TrapsPerArea, trapsArea1 >= BuildRules.TrapsPerArea) };
                 case 6:
-                    return new[] { new StatueGateLine("Outer guards", guardsAtLevel5, 6, guardsAtLevel5 >= 6) };
+                    return new[] { new StatueGateLine("Area 2 guards", guardsAtLevel5, 6, guardsAtLevel5 >= 6) };
                 case 7:
                     return new[] { new StatueGateLine("Kills", monstersKilled, 100, monstersKilled >= 100) };
                 case 8:

@@ -47,15 +47,29 @@ namespace ProjectTA.Module.Build
             }
         }
 
-        /// <summary>Reference game: territory 0 needs statue level 2, territory 1 needs level 4.</summary>
+        /// <summary>Statue ladder: walls and towers of area 1 open at level 3, area 2 at level 6.</summary>
         public static bool CanBuildTowerAt(int territoryIndex, int statueLevel)
         {
             switch (territoryIndex)
             {
                 case 0:
-                    return statueLevel >= StatueModel.MinLevel + 1;
+                    return statueLevel >= 3;
                 case 1:
-                    return statueLevel >= StatueModel.MinLevel + 3;
+                    return statueLevel >= 6;
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>Statue ladder: spike traps of area 1 open at level 4, area 2 at level 7.</summary>
+        public static bool CanBuildTrapAt(int territoryIndex, int statueLevel)
+        {
+            switch (territoryIndex)
+            {
+                case 0:
+                    return statueLevel >= 4;
+                case 1:
+                    return statueLevel >= 7;
                 default:
                     return false;
             }
@@ -75,9 +89,13 @@ namespace ProjectTA.Module.Build
             return territory.Index != 1 || innerTerritoryAllWallsBuilt;
         }
 
+        /// <summary>Four spike traps fill every wall gap of a ring.</summary>
+        public const int TrapsPerArea = 4;
+
         /// <summary>
-        /// GDD §5 upgrade ladder, one requirement per target level. Levels 8 and 9 accept either the
-        /// boss kill or the kill count; level 10 demands both.
+        /// Upgrade ladder, one requirement per target level, ordered the way the unlock table hands
+        /// the features out: guards, walls, traps, then the perimeter guards, then kills. Levels 8
+        /// and 9 accept either the boss kill or the kill count; level 10 demands both.
         /// </summary>
         public static bool CanUpgradeToLevel(
             int nextLevel,
@@ -86,18 +104,19 @@ namespace ProjectTA.Module.Build
             bool territory1AllWallsBuilt,
             int guardCountAtLevel5,
             int monstersKilled,
-            bool bossDefeated = false)
+            bool bossDefeated = false,
+            int trapsArea1Built = 0)
         {
             switch (nextLevel)
             {
                 case 2:
                     return true;
                 case 3:
-                    return territory0AllWallsBuilt;
-                case 4:
                     return guardCountAtLevel3 >= 3;
+                case 4:
+                    return territory0AllWallsBuilt;
                 case 5:
-                    return territory1AllWallsBuilt;
+                    return trapsArea1Built >= TrapsPerArea;
                 case 6:
                     return guardCountAtLevel5 >= 6;
                 case 7:

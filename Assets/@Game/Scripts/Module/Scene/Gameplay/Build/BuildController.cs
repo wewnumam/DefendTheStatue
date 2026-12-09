@@ -71,6 +71,12 @@ namespace ProjectTA.Module.Build
         public void OnStatueUpgraded(StatueUpgradedMessage message)
         {
             _statueLevel = message.Level;
+
+            // A trap area opens one level behind its walls; the rings already standing get theirs now.
+            for (int t = 0; t < _layout.RingCount; t++)
+            {
+                TryAutoBuildTraps(t);
+            }
         }
 
         public void OnPlayerStatsChanged(PlayerStatsChangedMessage message)
@@ -86,50 +92,21 @@ namespace ProjectTA.Module.Build
             }
         }
 
-        /// <summary>All slots the ladder can ever hand out: 3 + 6 + 4.</summary>
-        private const int MaxGuardSlots = 13;
+        /// <summary>All slots the ladder can ever hand out: 6 + 9 + 9.</summary>
+        private const int MaxGuardSlots = GuardLayout.TotalSlots;
 
-        /// <summary>GDD §5/§6: 3 inner slots at statue level 3, 6 outer at 5, 4 perimeter at 10.</summary>
-        private int TotalGuardSlots()
-        {
-            int slots = 0;
-            if (_statueLevel >= 3)
-            {
-                slots += 3;
-            }
-
-            if (_statueLevel >= 5)
-            {
-                slots += 6;
-            }
-
-            if (_statueLevel >= 10)
-            {
-                slots += 4;
-            }
-
-            return slots;
-        }
-
-        /// <summary>Slot index to foundation level: 0-2 inner, 3-8 outer, 9-12 perimeter.</summary>
+        /// <summary>Guard tier of a slot, so the prompt charges the area's price.</summary>
         private static int GuardLevelForSlot(int slot)
         {
-            if (slot >= 9)
-            {
-                return 10;
-            }
-
-            return slot >= 3 ? 5 : 3;
+            return GuardLayout.GetTierForArea(GuardLayout.GetAreaForSlot(slot));
         }
 
-        private static int FirstSlotOfLevel(int level)
+        /// <summary>True while the statue level has already handed this slot's foundation out.</summary>
+        private bool IsGuardSlotUnlocked(int slot)
         {
-            if (level >= 10)
-            {
-                return 9;
-            }
-
-            return level >= 5 ? 3 : 0;
+            int area = GuardLayout.GetAreaForSlot(slot);
+            int indexInArea = slot - GuardLayout.GetFirstSlot(area);
+            return indexInArea < GuardLayout.GetUnlockedCount(area, _statueLevel);
         }
 
         private bool CanAfford(int cost)
@@ -192,7 +169,9 @@ namespace ProjectTA.Module.Build
         /// </summary>
         private void TryAutoBuildTraps(int territoryIndex)
         {
-            if (territoryIndex < 0 || territoryIndex >= _unlocked.Length || !AllTowersBuilt(territoryIndex))
+            if (territoryIndex < 0 || territoryIndex >= _unlocked.Length
+                || !AllTowersBuilt(territoryIndex)
+                || !BuildRules.CanBuildTrapAt(territoryIndex, _statueLevel))
             {
                 return;
             }
@@ -420,7 +399,7 @@ namespace ProjectTA.Module.Build
                 }
 
                 // Four gaps per ring: the layout folds the eight wall halves into four openings.
-                if (AllWallsBuilt(t))
+                if (AllWallsBuilt(t) && BuildRules.CanBuildTrapAt(t, _statueLevel))
                 {
                     for (int gap = 0; gap < TerritoryState.TowerCount; gap++)
                     {
@@ -445,16 +424,16 @@ namespace ProjectTA.Module.Build
                 }
             }
 
-            int guardSlots = TotalGuardSlots();
-            for (int i = 0; i < guardSlots; i++)
+            for (int i = 0; i < MaxGuardSlots; i++)
             {
-                if (_guardsBuilt[i])
+                if (_guardsBuilt[i] || !IsGuardSlotUnlocked(i))
                 {
                     continue;
                 }
 
                 int level = GuardLevelForSlot(i);
-                Vector2 foundation = _guardLayout.GetFoundationPosition(level, i - FirstSlotOfLevel(level), level);
+                int area = GuardLayout.GetAreaForSlot(i);
+                Vector2 foundation = _guardLayout.GetFoundationPosition(area, i - GuardLayout.GetFirstSlot(area));
                 float squared = (foundation - at).sqrMagnitude;
                 if (squared <= reach && squared < bestSquared)
                 {
@@ -484,6 +463,7 @@ namespace ProjectTA.Module.Build
                 case BuildKind.Guard:
                 {
                     int level = GuardLevelForSlot(slot);
+                    int area = GuardLayout.GetAreaForSlot(slot);
                     int cost = GuardCostForLevel(level);
                     if (!CanAfford(cost))
                     {
@@ -494,7 +474,7 @@ namespace ProjectTA.Module.Build
                     Publish(new GuardBuiltMessage(
                         slot,
                         level,
-                        _guardLayout.GetFoundationPosition(level, slot - FirstSlotOfLevel(level), level)));
+                        _guardLayout.GetFoundationPosition(area, slot - GuardLayout.GetFirstSlot(area))));
                     return;
                 }
 

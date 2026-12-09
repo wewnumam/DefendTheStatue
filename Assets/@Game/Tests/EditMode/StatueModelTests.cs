@@ -61,37 +61,45 @@ namespace ProjectTA.Tests.EditMode
         [Test]
         public void Upgrade_AppliesLevelEffectsInOrder()
         {
-            StatueUpgradeEffect territory = _model.Upgrade();
-            Assert.That(territory.UnlocksTerritory, Is.True);
-            Assert.That(territory.UnlockedTerritoryIndex, Is.EqualTo(1));
+            StatueUpgradeEffect guards1 = _model.Upgrade();
+            Assert.That(guards1.SpawnsGuardFoundations, Is.True);
+            Assert.That(guards1.GuardArea, Is.EqualTo(0));
+            Assert.That(guards1.GuardSpawnCount, Is.EqualTo(3), "level 2 hands out area 1's three foundations");
+            Assert.That(guards1.UnlocksTerritory, Is.False);
 
             StatueUpgradeEffect skill1 = _model.Upgrade();
-            Assert.That(skill1.SpawnsGuardFoundations, Is.True);
-            Assert.That(skill1.GuardFoundationLevel, Is.EqualTo(3));
             Assert.That(skill1.UnlockedSkill, Is.EqualTo(EnumManager.SkillSlot.Skill1));
+            Assert.That(skill1.SpawnsGuardFoundations, Is.False);
 
-            StatueUpgradeEffect territory2 = _model.Upgrade();
-            Assert.That(territory2.UnlockedTerritoryIndex, Is.EqualTo(2));
+            StatueUpgradeEffect traps1 = _model.Upgrade();
+            Assert.That(traps1.UnlocksTrap, Is.True);
+            Assert.That(traps1.TrapAreaIndex, Is.EqualTo(0));
 
-            StatueUpgradeEffect skill2 = _model.Upgrade();
-            Assert.That(skill2.GuardFoundationLevel, Is.EqualTo(5));
-            Assert.That(skill2.UnlockedSkill, Is.EqualTo(EnumManager.SkillSlot.Skill2));
+            StatueUpgradeEffect guards2 = _model.Upgrade();
+            Assert.That(guards2.GuardArea, Is.EqualTo(1));
+            Assert.That(guards2.GuardSpawnCount, Is.EqualTo(6));
+            Assert.That(guards2.UnlockedSkill, Is.EqualTo(EnumManager.SkillSlot.Skill2));
 
-            StatueUpgradeEffect plain = _model.Upgrade();
-            Assert.That(plain.MaxHealthDelta, Is.EqualTo(10f));
-            Assert.That(plain.UnlocksSkill, Is.False);
+            StatueUpgradeEffect territory = _model.Upgrade();
+            Assert.That(territory.UnlocksTerritory, Is.True);
+            Assert.That(territory.UnlockedTerritoryIndex, Is.EqualTo(1), "area 2's walls and towers");
 
-            StatueUpgradeEffect skill3 = _model.Upgrade();
-            Assert.That(skill3.UnlockedSkill, Is.EqualTo(EnumManager.SkillSlot.Skill3));
+            StatueUpgradeEffect traps2 = _model.Upgrade();
+            Assert.That(traps2.TrapAreaIndex, Is.EqualTo(1));
+            Assert.That(traps2.UnlockedSkill, Is.EqualTo(EnumManager.SkillSlot.Skill3));
+
+            StatueUpgradeEffect perimeter = _model.Upgrade();
+            Assert.That(perimeter.GuardArea, Is.EqualTo(2));
+            Assert.That(perimeter.GuardSpawnCount, Is.EqualTo(6));
+            Assert.That(perimeter.MaxHealthDelta, Is.EqualTo(10f));
 
             StatueUpgradeEffect teleport = _model.Upgrade();
             Assert.That(teleport.UnlocksTeleport, Is.True);
+            Assert.That(teleport.UnlockedSkill, Is.EqualTo(EnumManager.SkillSlot.Skill4));
 
-            StatueUpgradeEffect skill4 = _model.Upgrade();
-            Assert.That(skill4.UnlockedSkill, Is.EqualTo(EnumManager.SkillSlot.Skill4));
-
-            StatueUpgradeEffect perimeter = _model.Upgrade();
-            Assert.That(perimeter.GuardFoundationLevel, Is.EqualTo(10));
+            StatueUpgradeEffect bonus = _model.Upgrade();
+            Assert.That(bonus.GuardArea, Is.EqualTo(StatueUpgradeEffect.AllGuardAreas));
+            Assert.That(bonus.GuardSpawnCount, Is.EqualTo(3), "three more foundations in every area");
             Assert.That(_model.MaxHealth, Is.EqualTo(140f));
             Assert.That(_model.Health, Is.EqualTo(140f));
         }
@@ -115,11 +123,13 @@ namespace ProjectTA.Tests.EditMode
         public void Effects_AreReadableWithoutUpgrading()
         {
             Assert.That(StatueModel.GetEffect(1).UnlocksTerritory, Is.False);
-            Assert.That(StatueModel.GetEffect(2).UnlockedTerritoryIndex, Is.EqualTo(1));
-            Assert.That(StatueModel.GetEffect(4).UnlockedTerritoryIndex, Is.EqualTo(2));
-            Assert.That(StatueModel.GetEffect(8).UnlocksTeleport, Is.True);
+            Assert.That(StatueModel.GetEffect(2).GuardArea, Is.EqualTo(0));
+            Assert.That(StatueModel.GetEffect(4).TrapAreaIndex, Is.EqualTo(0));
+            Assert.That(StatueModel.GetEffect(6).UnlockedTerritoryIndex, Is.EqualTo(1));
+            Assert.That(StatueModel.GetEffect(8).GuardArea, Is.EqualTo(2));
+            Assert.That(StatueModel.GetEffect(9).UnlocksTeleport, Is.True);
             Assert.That(StatueModel.GetEffect(9).UnlockedSkill, Is.EqualTo(EnumManager.SkillSlot.Skill4));
-            Assert.That(StatueModel.GetEffect(10).GuardFoundationLevel, Is.EqualTo(10));
+            Assert.That(StatueModel.GetEffect(10).GuardArea, Is.EqualTo(StatueUpgradeEffect.AllGuardAreas));
             Assert.That(StatueModel.GetEffect(6).MaxHealthDelta, Is.EqualTo(10f));
 
             // Clamped, so an out-of-range query still answers something sane.

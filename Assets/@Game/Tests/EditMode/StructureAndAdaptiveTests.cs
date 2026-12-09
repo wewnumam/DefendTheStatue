@@ -115,9 +115,9 @@ namespace ProjectTA.Tests.EditMode
         public void PerimeterFoundationsStandOutsideTheSecondTerritory()
         {
             var layout = new GuardLayout(new TerritoryConstants());
-            Vector2 position = layout.GetFoundationPosition(10, 0, 4);
+            Vector2 position = layout.GetFoundationPosition(2, 0);
 
-            Assert.That(layout.GetRingIndex(10), Is.EqualTo(2));
+            Assert.That(GuardLayout.GetRingIndex(2), Is.EqualTo(2));
             Assert.That(layout.IsInsideRing(position, 1), Is.False,
                 "GDD §6: perimeter guards patrol outside territory 2");
         }

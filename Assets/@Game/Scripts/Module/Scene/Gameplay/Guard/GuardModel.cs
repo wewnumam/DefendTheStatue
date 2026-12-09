@@ -87,9 +87,9 @@ namespace ProjectTA.Module.Guard
     }
 
     /// <summary>
-    /// Every guard on the map. Rules only: eligibility (level 3 guards the inner territory, level 5
-    /// the outer ring), the attack cooldown and the target pick all live here so the controller just
-    /// relays messages. Ring geometry arrives through <see cref="GuardLayout"/>.
+    /// Every guard on the map. Rules only: eligibility (tier 3 guards the inner area, tier 5 the
+    /// outer ring, tier 10 the perimeter), the attack cooldown and the target pick all live here so
+    /// the controller just relays messages. Ring geometry arrives through <see cref="GuardLayout"/>.
     /// </summary>
     public class GuardModel : BaseModel
     {
@@ -124,6 +124,21 @@ namespace ProjectTA.Module.Guard
             }
 
             return _guards[index];
+        }
+
+        /// <summary>Foundations already handed out for one tier, so a repeated grant appends.</summary>
+        public int CountOfTier(int foundationLevel)
+        {
+            int count = 0;
+            for (int i = 0; i < _guards.Count; i++)
+            {
+                if (_guards[i].FoundationLevel == foundationLevel)
+                {
+                    count++;
+                }
+            }
+
+            return count;
         }
 
         /// <summary>Returns the new foundation's index, or -1 when that slot already has one.</summary>

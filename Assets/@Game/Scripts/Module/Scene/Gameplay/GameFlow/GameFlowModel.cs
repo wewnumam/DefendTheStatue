@@ -23,7 +23,23 @@ namespace ProjectTA.Module.GameFlow
 
         public bool IsRunOver => IsDefeat || IsVictory;
 
+        /// <summary>Balance pass 2: spawn from the per-phase quota instead of the reference cadence.</summary>
+        public bool UseQuotaSpawner { get; private set; }
+
         private float _spawnAccumulator;
+
+        private readonly System.Collections.Generic.List<Utility.EnumManager.MonsterKind> _plan =
+            new System.Collections.Generic.List<Utility.EnumManager.MonsterKind>();
+
+        private readonly System.Collections.Generic.Queue<Utility.EnumManager.MonsterKind> _due =
+            new System.Collections.Generic.Queue<Utility.EnumManager.MonsterKind>();
+
+        /// <summary>Quota monsters held back because their target role is not on the field yet.</summary>
+        private readonly System.Collections.Generic.List<Utility.EnumManager.MonsterKind> _deferred =
+            new System.Collections.Generic.List<Utility.EnumManager.MonsterKind>();
+
+        private int _planPhase = -1;
+        private int _planSpawned;
 
         /// <summary>GDD §14: turtle play speeds the spawn clock; zero on a fresh run.</summary>
         public float TurtleScore { get; private set; }
@@ -58,6 +74,22 @@ namespace ProjectTA.Module.GameFlow
             * (1f - 0.4f * TurtleScore)
             / SpawnRateMultiplier;
 
+        /// <summary>Balance pass 2 toggle, read once from the GameConstants asset.</summary>
+        public void SetQuotaSpawner(bool enabled)
+        {
+            UseQuotaSpawner = enabled;
+            ClearPlan();
+        }
+
+        private void ClearPlan()
+        {
+            _plan.Clear();
+            _due.Clear();
+            _deferred.Clear();
+            _planPhase = -1;
+            _planSpawned = 0;
+        }
+
         public void Reset()
         {
             GameSeconds = 0f;
@@ -67,6 +99,7 @@ namespace ProjectTA.Module.GameFlow
             IsVictory = false;
             HasBossSpawned = false;
             _spawnAccumulator = 0f;
+            ClearPlan();
             TurtleScore = 0f;
             GuardScore = 0f;
             Profile = Module.AdaptiveAi.AdaptiveProfile.Balanced;
@@ -83,6 +116,11 @@ namespace ProjectTA.Module.GameFlow
             if (deltaSeconds <= 0f || IsDefeat || IsVictory)
             {
                 return 0;
+            }
+
+            if (UseQuotaSpawner)
+            {
+                return AdvanceQuota(deltaSeconds);
             }
 
             GameSeconds += deltaSeconds;
@@ -102,6 +140,82 @@ namespace ProjectTA.Module.GameFlow
             }
 
             return spawns;
+        }
+
+        /// <summary>
+        /// Quota mode: the clock advances as usual and the phase's plan releases evenly across its
+        /// window (37 over four minutes, 130 over the boss phase's two). Returns how many are due.
+        /// </summary>
+        private int AdvanceQuota(float deltaSeconds)
+        {
+            GameSeconds += deltaSeconds;
+
+            int phase = SpawnQuota.PhaseIndex(GameSeconds);
+            int spawns = 0;
+
+            if (phase != _planPhase)
+            {
+                // A phase boundary never eats the tail of the previous quota.
+                while (_planSpawned < _plan.Count)
+                {
+                    _due.Enqueue(_plan[_planSpawned]);
+                    _planSpawned++;
+                    spawns++;
+                }
+
+                SpawnQuota.BuildPlan(phase, TurtleScore, GuardScore, _plan);
+                _planPhase = phase;
+                _planSpawned = 0;
+            }
+
+            float start = SpawnQuota.PhaseStartSeconds(phase);
+            float duration = SpawnQuota.PhaseDurationSeconds(phase);
+            float elapsed = Mathf.Min(GameSeconds, start + duration) - start;
+            float pace = _plan.Count / duration;
+            int target = Mathf.Clamp(Mathf.FloorToInt(elapsed * pace), 0, _plan.Count);
+
+            while (_planSpawned < target)
+            {
+                _due.Enqueue(_plan[_planSpawned]);
+                _planSpawned++;
+                spawns++;
+            }
+
+            if (spawns > 0)
+            {
+                SetDataAsDirty();
+            }
+
+            return spawns;
+        }
+
+        /// <summary>
+        /// Next quota monster, deferred ones first. False when the phase has nothing left to hand out.
+        /// The caller puts a monster back with <see cref="RequeueSpawn"/> when the target is missing.
+        /// </summary>
+        public bool TryTakeSpawn(out Utility.EnumManager.MonsterKind kind)
+        {
+            if (_deferred.Count > 0)
+            {
+                kind = _deferred[0];
+                _deferred.RemoveAt(0);
+                return true;
+            }
+
+            if (_due.Count > 0)
+            {
+                kind = _due.Dequeue();
+                return true;
+            }
+
+            kind = Utility.EnumManager.MonsterKind.Stacker;
+            return false;
+        }
+
+        /// <summary>Answer to the "wait until the target exists" rule: hold the spawn, do not drop it.</summary>
+        public void RequeueSpawn(Utility.EnumManager.MonsterKind kind)
+        {
+            _deferred.Add(kind);
         }
 
         public void RegisterMonsterKilled(int essenceValue)

@@ -19,6 +19,7 @@ namespace ProjectTA.Module.Statue
         private int _monstersKilled;
         private int _guardsAtLevel3;
         private int _guardsAtLevel5;
+        private int _trapsArea1;
         private bool _bossDefeated;
 
         private bool _isInvulnerable;
@@ -57,7 +58,8 @@ namespace ProjectTA.Module.Statue
                     AllWallsBuilt(1),
                     _guardsAtLevel5,
                     _monstersKilled,
-                    _bossDefeated))
+                    _bossDefeated,
+                    _trapsArea1))
             {
                 return;
             }
@@ -100,7 +102,8 @@ namespace ProjectTA.Module.Statue
             int walls1 = _wallSegmentsBuilt.Length > 1 ? _wallSegmentsBuilt[1] : 0;
 
             StatueGateLine[] gates = StatueUpgradeGates.Describe(
-                nextLevel, walls0, _guardsAtLevel3, walls1, _guardsAtLevel5, _monstersKilled, _bossDefeated);
+                nextLevel, walls0, _guardsAtLevel3, walls1, _guardsAtLevel5, _monstersKilled, _bossDefeated,
+                _trapsArea1);
 
             string[] lines = new string[gates.Length];
             for (int i = 0; i < gates.Length; i++)
@@ -109,7 +112,8 @@ namespace ProjectTA.Module.Statue
             }
 
             bool ready = StatueUpgradeGates.IsReady(
-                nextLevel, walls0, _guardsAtLevel3, walls1, _guardsAtLevel5, _monstersKilled, _bossDefeated);
+                nextLevel, walls0, _guardsAtLevel3, walls1, _guardsAtLevel5, _monstersKilled, _bossDefeated,
+                _trapsArea1);
 
             Publish(new StatueGateStatusMessage(nextLevel, ready, lines));
         }
@@ -170,6 +174,18 @@ namespace ProjectTA.Module.Statue
                 _guardsAtLevel3++;
             }
 
+            PublishGateStatus();
+        }
+
+        /// <summary>Traps area 1 gate the step from level 4 to 5.</summary>
+        public void OnTrapBuilt(TrapBuiltMessage message)
+        {
+            if (message.TerritoryIndex != 0)
+            {
+                return;
+            }
+
+            _trapsArea1++;
             PublishGateStatus();
         }
 
@@ -256,6 +272,7 @@ namespace ProjectTA.Module.Statue
             _monstersKilled = 0;
             _guardsAtLevel3 = 0;
             _guardsAtLevel5 = 0;
+            _trapsArea1 = 0;
         }
     }
 }

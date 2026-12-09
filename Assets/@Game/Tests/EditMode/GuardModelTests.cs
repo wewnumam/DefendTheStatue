@@ -29,12 +29,32 @@ namespace ProjectTA.Tests.EditMode
         }
 
         [Test]
-        public void FoundationCount_IsThreeInnerSixOuterFourPerimeter()
+        public void FoundationCounts_FollowTheUnlockTable()
         {
-            Assert.That(GuardLayout.GetFoundationCount(0), Is.EqualTo(0));
-            Assert.That(GuardLayout.GetFoundationCount(3), Is.EqualTo(3));
-            Assert.That(GuardLayout.GetFoundationCount(5), Is.EqualTo(6), "the level-6 gate wants six");
-            Assert.That(GuardLayout.GetFoundationCount(10), Is.EqualTo(4));
+            Assert.That(GuardLayout.GetUnlockedCount(0, 1), Is.EqualTo(0));
+            Assert.That(GuardLayout.GetUnlockedCount(0, 2), Is.EqualTo(3), "area 1 opens at level 2");
+            Assert.That(GuardLayout.GetUnlockedCount(1, 4), Is.EqualTo(0));
+            Assert.That(GuardLayout.GetUnlockedCount(1, 5), Is.EqualTo(6), "area 2 opens at level 5");
+            Assert.That(GuardLayout.GetUnlockedCount(2, 7), Is.EqualTo(0));
+            Assert.That(GuardLayout.GetUnlockedCount(2, 8), Is.EqualTo(6), "area 3 opens at level 8");
+            Assert.That(GuardLayout.GetUnlockedCount(0, 10), Is.EqualTo(6));
+            Assert.That(GuardLayout.GetUnlockedCount(1, 10), Is.EqualTo(9));
+            Assert.That(GuardLayout.GetUnlockedCount(2, 10), Is.EqualTo(9));
+
+            Assert.That(
+                GuardLayout.GetMaxCount(0) + GuardLayout.GetMaxCount(1) + GuardLayout.GetMaxCount(2),
+                Is.EqualTo(GuardLayout.TotalSlots));
+        }
+
+        [Test]
+        public void Slots_MapToTheirAreaAndTier()
+        {
+            Assert.That(GuardLayout.GetAreaForSlot(0), Is.EqualTo(0));
+            Assert.That(GuardLayout.GetAreaForSlot(GuardLayout.GetFirstSlot(1)), Is.EqualTo(1));
+            Assert.That(GuardLayout.GetAreaForSlot(GuardLayout.GetFirstSlot(2)), Is.EqualTo(2));
+            Assert.That(GuardLayout.GetTierForArea(0), Is.EqualTo(3));
+            Assert.That(GuardLayout.GetTierForArea(1), Is.EqualTo(5));
+            Assert.That(GuardLayout.GetTierForArea(2), Is.EqualTo(10));
         }
 
         [Test]

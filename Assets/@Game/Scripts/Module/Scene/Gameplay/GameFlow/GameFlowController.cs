@@ -35,6 +35,10 @@ namespace ProjectTA.Module.GameFlow
         private bool _noSpawn;
         private bool _fastForward;
 
+        /// <summary>Quota rule: Deasor waits for a guard, Waltroy for a structure. Stacker never waits.</summary>
+        private bool _hasGuard;
+        private bool _hasStructure;
+
         public void InitModel(IGameConstantsModel gameConstants)
         {
             if (gameConstants == null || gameConstants.GameConstants == null)
@@ -50,6 +54,8 @@ namespace ProjectTA.Module.GameFlow
             {
                 _monsterConstants = gameConstants.GameConstants.MonsterConstants;
             }
+
+            _model.SetQuotaSpawner(_monsterConstants.QuotaSpawn);
         }
 
         public override void SetView(GameFlowView view)
@@ -116,9 +122,23 @@ namespace ProjectTA.Module.GameFlow
         private void OnTick(float deltaSeconds)
         {
             int due = _model.Advance(deltaSeconds * (_fastForward ? 2f : 1f));
-            for (int i = 0; i < due && !_noSpawn; i++)
+
+            if (_model.UseQuotaSpawner)
             {
-                SpawnMonster();
+                for (int i = 0; i < due; i++)
+                {
+                    SpawnFromQuota();
+                }
+
+                // One slot a frame drains whatever was deferred, the moment its target unlocks.
+                SpawnFromQuota();
+            }
+            else
+            {
+                for (int i = 0; i < due && !_noSpawn; i++)
+                {
+                    SpawnMonster();
+                }
             }
 
             int wholeSecond = Mathf.FloorToInt(_model.GameSeconds);
@@ -160,7 +180,57 @@ namespace ProjectTA.Module.GameFlow
             }
         }
 
+        /// <summary>Quota mode: the plan names the role; an unavailable target holds the spawn back.</summary>
+        private void SpawnFromQuota()
+        {
+            if (_noSpawn)
+            {
+                return;
+            }
+
+            // At most one pass over the three roles, so a fully deferred queue cannot spin here.
+            for (int attempt = 0; attempt < 4; attempt++)
+            {
+                if (!_model.TryTakeSpawn(out Utility.EnumManager.MonsterKind kind))
+                {
+                    return;
+                }
+
+                if (!IsRoleOnField(kind))
+                {
+                    _model.RequeueSpawn(kind);
+                    continue;
+                }
+
+                SpawnMonster(kind);
+                return;
+            }
+        }
+
+        private bool IsRoleOnField(Utility.EnumManager.MonsterKind kind)
+        {
+            switch (kind)
+            {
+                case Utility.EnumManager.MonsterKind.Deasor:
+                    return _hasGuard;
+                case Utility.EnumManager.MonsterKind.Waltroy:
+                    return _hasStructure;
+                default:
+                    return true;
+            }
+        }
+
         private void SpawnMonster()
+        {
+            // ASA names the role for the current window; a Balanced verdict leaves the FSA phase mix in charge.
+            Utility.EnumManager.MonsterKind kind = _model.Profile == AdaptiveAi.AdaptiveProfile.Balanced
+                ? BuildRules.PickMonsterKind(
+                    _model.GameSeconds, UnityEngine.Random.value, _model.TurtleScore, _model.GuardScore)
+                : BuildRules.PickMonsterKind(_model.Profile);
+            SpawnMonster(kind);
+        }
+
+        private void SpawnMonster(Utility.EnumManager.MonsterKind kind)
         {
             Vector2 statue = _view.StatuePosition;
             int side = Random.Range(0, 4);
@@ -183,11 +253,6 @@ namespace ProjectTA.Module.GameFlow
 
             // Reference spawns always land outside the statue heal radius, so the tougher, richer
             // variant never appears from this path. The flag stays in the message for the boss pass.
-            // ASA names the role for the current window; a Balanced verdict leaves the FSA phase mix in charge.
-            Utility.EnumManager.MonsterKind kind = _model.Profile == AdaptiveAi.AdaptiveProfile.Balanced
-                ? BuildRules.PickMonsterKind(
-                    _model.GameSeconds, UnityEngine.Random.value, _model.TurtleScore, _model.GuardScore)
-                : BuildRules.PickMonsterKind(_model.Profile);
             Publish(new RequestSpawnMonsterMessage(position, false, kind));
         }
 
@@ -199,6 +264,8 @@ namespace ProjectTA.Module.GameFlow
 
         public void OnWallSegmentBuilt(WallSegmentBuiltMessage message)
         {
+            _hasStructure = true;
+
             if (message.TerritoryIndex < 0 || message.TerritoryIndex >= _ringHasWall.Length)
             {
                 return;
@@ -210,6 +277,8 @@ namespace ProjectTA.Module.GameFlow
 
         public void OnTowerBuilt(TowerBuiltMessage message)
         {
+            _hasStructure = true;
+
             if (message.TerritoryIndex < 0 || message.TerritoryIndex >= _ringHasWall.Length)
             {
                 return;
@@ -217,6 +286,12 @@ namespace ProjectTA.Module.GameFlow
 
             _ringHasWall[message.TerritoryIndex] = true;
             RecomputeOutermostWall();
+        }
+
+        /// <summary>Quota rule: the first guard on the field unlocks the deferred Deasors.</summary>
+        public void OnGuardBuilt(GuardBuiltMessage message)
+        {
+            _hasGuard = true;
         }
 
         private void RecomputeOutermostWall()
@@ -290,6 +365,8 @@ namespace ProjectTA.Module.GameFlow
             }
 
             _outermostWallIndex = -1;
+            _hasGuard = false;
+            _hasStructure = false;
             _isPaused = false;
             _isSlowMotion = false;
             _lastClockSecond = -1;

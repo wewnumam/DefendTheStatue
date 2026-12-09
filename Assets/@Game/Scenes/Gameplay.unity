@@ -2960,8 +2960,8 @@ MonoBehaviour:
   _purpleColor: {r: 0.6, g: 0.3, b: 0.9, a: 1}
   _magicColor: {r: 0.3, g: 0.55, b: 0.95, a: 1}
   _arcanaColor: {r: 0.95, g: 0.8, b: 0.2, a: 1}
-  _redSprite: {fileID: -7539172421424567058, guid: b729b8ed5a68bc840ba089cc16e948fb, type: 3}
-  _purpleSprite: {fileID: 0}
+  _redSprite: {fileID: 9120430654422102755, guid: e873f2a262cca88419f64f655518c242, type: 3}
+  _purpleSprite: {fileID: 5231557470328475139, guid: 82161263c83c8cb4f8996bf9cc376a18, type: 3}
   _magicSprite: {fileID: 3330949238368922130, guid: fb014d36ade2f6a47ad7a5d7872adab1, type: 3}
   _arcanaSprite: {fileID: 6012053834749541577, guid: b536ba932909b41429f75cbedc42414c, type: 3}
 --- !u!4 &900700003

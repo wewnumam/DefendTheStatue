@@ -365,12 +365,19 @@ namespace ProjectTA.Module.GameConstants
         /// <summary>How thick the wall bar and its collider are.</summary>
         [SerializeField] private float _wallThickness = 8f;
 
+        /// <summary>
+        /// How far inside the ring corner a tower stands (the reference game's 50 px, in ring units).
+        /// Zero keeps the old on-the-corner placement, which is what the model tests assert.
+        /// </summary>
+        [SerializeField] private float _towerOffset;
+
         /// <summary>GDD §9: one wall segment has 100 HP.</summary>
         [SerializeField] private float _wallHealth = 100f;
 
         public int RingCount => _ringSizes != null ? _ringSizes.Length : 0;
         public float GapHalfWidth => _gapHalfWidth;
         public float WallThickness => _wallThickness;
+        public float TowerOffset => _towerOffset;
         public float WallHealth => _wallHealth;
 
         public Vector2 GetRingSize(int index)
@@ -486,6 +493,14 @@ namespace ProjectTA.Module.GameConstants
 
         /// <summary>Distance from the camera centre when no wall exists yet.</summary>
         [SerializeField] private float _cameraSpawnDistance = 500f;
+
+        /// <summary>
+        /// Balance pass 2: spawn on the per-phase quota (FSA 40 % + ASA 60 %, 374 a run) instead of
+        /// the reference cadence. Off restores the interval clock exactly as it was.
+        /// </summary>
+        [SerializeField] private bool _quotaSpawn = true;
+
+        public bool QuotaSpawn => _quotaSpawn;
 
         [Header("Healing")]
         /// <summary>Reference hpRatio &lt; 0.3: a hurt monster looks for a tree.</summary>

@@ -8,34 +8,51 @@ namespace ProjectTA.Module.Statue
     /// <summary>What one statue level raises. Port of the reference game's upgrade ladder.</summary>
     public readonly struct StatueUpgradeEffect
     {
+        /// <summary>Sentinel for the level-10 effect: every guard area gets its bonus foundations.</summary>
+        public const int AllGuardAreas = -2;
+
         public StatueUpgradeEffect(
             int level,
             int unlockedTerritoryIndex,
-            int guardFoundationLevel,
+            int guardArea,
+            int guardSpawnCount,
             EnumManager.SkillSlot unlockedSkill,
             float maxHealthDelta,
-            bool unlocksTeleport = false)
+            bool unlocksTeleport = false,
+            int trapAreaIndex = -1)
         {
             Level = level;
             UnlockedTerritoryIndex = unlockedTerritoryIndex;
-            GuardFoundationLevel = guardFoundationLevel;
+            GuardArea = guardArea;
+            GuardSpawnCount = guardSpawnCount;
             UnlockedSkill = unlockedSkill;
             MaxHealthDelta = maxHealthDelta;
             UnlocksTeleport = unlocksTeleport;
+            TrapAreaIndex = trapAreaIndex;
         }
 
         public int Level { get; }
         public int UnlockedTerritoryIndex { get; }
-        public int GuardFoundationLevel { get; }
+
+        /// <summary>Guard area the foundations belong to: 0 inner, 1 outer, 2 perimeter.</summary>
+        public int GuardArea { get; }
+
+        /// <summary>How many foundations this level adds to <see cref="GuardArea"/>.</summary>
+        public int GuardSpawnCount { get; }
+
         public EnumManager.SkillSlot UnlockedSkill { get; }
         public float MaxHealthDelta { get; }
 
-        /// <summary>GDD §5/§11: level 8 opens the teleport pods.</summary>
+        /// <summary>GDD §5/§11: level 9 opens the teleport pods.</summary>
         public bool UnlocksTeleport { get; }
 
+        /// <summary>Trap area unlocked by this level, or -1. Level 4 opens area 1, level 7 area 2.</summary>
+        public int TrapAreaIndex { get; }
+
         public bool UnlocksTerritory => UnlockedTerritoryIndex >= 0;
-        public bool SpawnsGuardFoundations => GuardFoundationLevel > 0;
+        public bool SpawnsGuardFoundations => GuardSpawnCount > 0;
         public bool UnlocksSkill => UnlockedSkill != EnumManager.SkillSlot.None;
+        public bool UnlocksTrap => TrapAreaIndex >= 0;
     }
 
     /// <summary>
@@ -52,18 +69,23 @@ namespace ProjectTA.Module.Statue
         /// <summary>Indexed by target level, so UpgradeCosts[2] is the price of reaching level 2.</summary>
         private static readonly int[] UpgradeCosts = { 0, 0, 20, 25, 40, 50, 60, 70, 90, 110, 140 };
 
+        /// <summary>
+        /// The unlock table: 2 guard area 1, 3 walls/towers area 1 + skill 1, 4 traps area 1,
+        /// 5 guard area 2 + skill 2, 6 walls/towers area 2, 7 traps area 2 + skill 3,
+        /// 8 guard area 3, 9 teleport + skill 4, 10 three more foundations in every area.
+        /// </summary>
         private static readonly StatueUpgradeEffect[] Effects =
         {
-            new StatueUpgradeEffect(1, -1, 0, EnumManager.SkillSlot.None, 0f),
-            new StatueUpgradeEffect(2, 1, 0, EnumManager.SkillSlot.None, HealthPerLevel),
-            new StatueUpgradeEffect(3, -1, 3, EnumManager.SkillSlot.Skill1, HealthPerLevel),
-            new StatueUpgradeEffect(4, 2, 0, EnumManager.SkillSlot.None, HealthPerLevel),
-            new StatueUpgradeEffect(5, -1, 5, EnumManager.SkillSlot.Skill2, HealthPerLevel),
-            new StatueUpgradeEffect(6, -1, 0, EnumManager.SkillSlot.None, HealthPerLevel),
-            new StatueUpgradeEffect(7, -1, 0, EnumManager.SkillSlot.Skill3, HealthPerLevel),
-            new StatueUpgradeEffect(8, -1, 0, EnumManager.SkillSlot.None, HealthPerLevel, true),
-            new StatueUpgradeEffect(9, -1, 0, EnumManager.SkillSlot.Skill4, HealthPerLevel),
-            new StatueUpgradeEffect(10, -1, 10, EnumManager.SkillSlot.None, HealthPerLevel)
+            new StatueUpgradeEffect(1, -1, -1, 0, EnumManager.SkillSlot.None, 0f),
+            new StatueUpgradeEffect(2, -1, 0, 3, EnumManager.SkillSlot.None, HealthPerLevel),
+            new StatueUpgradeEffect(3, -1, -1, 0, EnumManager.SkillSlot.Skill1, HealthPerLevel),
+            new StatueUpgradeEffect(4, -1, -1, 0, EnumManager.SkillSlot.None, HealthPerLevel, false, 0),
+            new StatueUpgradeEffect(5, -1, 1, 6, EnumManager.SkillSlot.Skill2, HealthPerLevel),
+            new StatueUpgradeEffect(6, 1, -1, 0, EnumManager.SkillSlot.None, HealthPerLevel),
+            new StatueUpgradeEffect(7, -1, -1, 0, EnumManager.SkillSlot.Skill3, HealthPerLevel, false, 1),
+            new StatueUpgradeEffect(8, -1, 2, 6, EnumManager.SkillSlot.None, HealthPerLevel),
+            new StatueUpgradeEffect(9, -1, -1, 0, EnumManager.SkillSlot.Skill4, HealthPerLevel, true),
+            new StatueUpgradeEffect(10, -1, StatueUpgradeEffect.AllGuardAreas, 3, EnumManager.SkillSlot.None, HealthPerLevel)
         };
 
         public int Level { get; private set; } = MinLevel;
@@ -123,7 +145,8 @@ namespace ProjectTA.Module.Statue
 
             Level++;
             StatueUpgradeEffect effect = GetEffect(Level);
-            GuardFoundationsSpawned += effect.GuardFoundationLevel;
+            GuardFoundationsSpawned += effect.GuardSpawnCount
+                * (effect.GuardArea == StatueUpgradeEffect.AllGuardAreas ? 3 : 1);
             if (effect.MaxHealthDelta > 0f)
             {
                 MaxHealth += effect.MaxHealthDelta;

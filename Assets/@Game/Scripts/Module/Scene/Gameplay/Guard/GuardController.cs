@@ -66,13 +66,27 @@ namespace ProjectTA.Module.Guard
 
         public void OnStatueUpgraded(StatueUpgradedMessage message)
         {
-            int foundationLevel = message.Effect.GuardFoundationLevel;
-            if (foundationLevel <= 0)
+            int count = message.Effect.GuardSpawnCount;
+            if (count <= 0)
             {
                 return;
             }
 
-            SpawnFoundations(foundationLevel);
+            int area = message.Effect.GuardArea;
+            if (area == ProjectTA.Module.Statue.StatueUpgradeEffect.AllGuardAreas)
+            {
+                for (int i = 0; i < GuardLayout.AreaCount; i++)
+                {
+                    SpawnFoundations(i, count);
+                }
+
+                return;
+            }
+
+            if (area >= 0)
+            {
+                SpawnFoundations(area, count);
+            }
         }
 
         public void OnGuardBuilt(GuardBuiltMessage message)
@@ -143,18 +157,20 @@ namespace ProjectTA.Module.Guard
             _view?.ClearGuards();
         }
 
-        private void SpawnFoundations(int foundationLevel)
+        /// <summary>
+        /// Appends this area's foundations. A level-10 grant lands behind the ones already standing,
+        /// so the ring fills the spare slots instead of rebuilding itself.
+        /// </summary>
+        private void SpawnFoundations(int area, int count)
         {
-            int count = GuardLayout.GetFoundationCount(foundationLevel);
-            if (count <= 0)
-            {
-                return;
-            }
+            int tier = GuardLayout.GetTierForArea(area);
+            int existing = _model.CountOfTier(tier);
+            int max = GuardLayout.GetMaxCount(area);
 
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < count && existing + i < max; i++)
             {
-                Vector2 position = _model.Layout.GetFoundationPosition(foundationLevel, i, count);
-                int index = _model.AddFoundation(foundationLevel, position);
+                Vector2 position = _model.Layout.GetFoundationPosition(area, existing + i);
+                int index = _model.AddFoundation(tier, position);
                 if (index < 0)
                 {
                     continue;

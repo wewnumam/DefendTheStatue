@@ -76,6 +76,7 @@ MonoBehaviour:
     _attackReachPadding: 2
     _spawnOffset: 10
     _cameraSpawnDistance: 15
+    _quotaSpawn: 1
     _healHealthFraction: 0.3
     _kinds:
     - _health: 3
@@ -108,12 +109,13 @@ MonoBehaviour:
     - {x: 400, y: 300}
     _gapHalfWidth: 15
     _wallThickness: 2
+    _towerOffset: 6.25
     _wallHealth: 100
   _towerConstants:
     _size: 2
     _health: 40
-    _attackRange: 300
-    _attackRateFrames: 50
+    _attackRange: 25
+    _attackRateFrames: 30
     _damage: 1
   _treeConstants:
     _kinds:
@@ -156,7 +158,7 @@ MonoBehaviour:
     _slowDurationSeconds: 2
   _guardConstants:
     _damage: 1
-    _attackRange: 250
+    _attackRange: 10
     _attackIntervalSeconds: 1
     _healthByLevel:
     - 100
@@ -167,9 +169,9 @@ MonoBehaviour:
     _retreatHealthFraction: 0.3
     _returnHealthFraction: 0.7
     _healFractionPerSecond: 0.1
-    _patrolRadius: 60
-    _chaseRadius: 350
-    _leashRadius: 350
+    _patrolRadius: 25
+    _chaseRadius: 30
+    _leashRadius: 30
   _bossConstants:
     _maxHealth: 20
     _damage: 10

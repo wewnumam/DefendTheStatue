@@ -22,35 +22,43 @@ namespace ProjectTA.Tests.EditMode
         }
 
         [Test]
-        public void Level3_WaitsForAllInnerWalls()
+        public void Level3_WantsThreeAreaOneGuards()
         {
-            Assert.That(Ready(3, 7, 0, 0, 0, 0, false), Is.False);
-            Assert.That(Ready(3, 8, 0, 0, 0, 0, false), Is.True);
+            Assert.That(Ready(3, 0, 2, 0, 0, 0, false), Is.False);
+            Assert.That(Ready(3, 0, 3, 0, 0, 0, false), Is.True);
 
-            StatueGateLine row = StatueUpgradeGates.Describe(3, 7, 0, 0, 0, 0, false)[0];
-            Assert.That(row.Label, Is.EqualTo("Walls W1"));
-            Assert.That(row.Current, Is.EqualTo(7));
-            Assert.That(row.Target, Is.EqualTo(8));
+            StatueGateLine row = StatueUpgradeGates.Describe(3, 0, 2, 0, 0, 0, false)[0];
+            Assert.That(row.Label, Is.EqualTo("Area 1 guards"));
+            Assert.That(row.Current, Is.EqualTo(2));
+            Assert.That(row.Target, Is.EqualTo(3));
             Assert.That(row.Met, Is.False);
+            Assert.That(row.Format(), Does.Contain("2/3"));
+        }
+
+        [Test]
+        public void Level4_WaitsForAllAreaOneWalls()
+        {
+            Assert.That(Ready(4, 7, 3, 0, 0, 0, false), Is.False);
+            Assert.That(Ready(4, 8, 3, 0, 0, 0, false), Is.True);
+
+            StatueGateLine row = StatueUpgradeGates.Describe(4, 7, 3, 0, 0, 0, false)[0];
+            Assert.That(row.Label, Is.EqualTo("Walls area 1"));
             Assert.That(row.Format(), Does.Contain("7/8"));
         }
 
         [Test]
-        public void Level4_WantsThreeInnerGuards()
+        public void Level5_WaitsForTheAreaOneTraps()
         {
-            Assert.That(Ready(4, 8, 2, 0, 0, 0, false), Is.False);
-            Assert.That(Ready(4, 8, 3, 0, 0, 0, false), Is.True);
+            Assert.That(StatueUpgradeGates.IsReady(5, 8, 3, 8, 6, 0, false, 3), Is.False);
+            Assert.That(StatueUpgradeGates.IsReady(5, 8, 3, 8, 6, 0, false, 4), Is.True);
+
+            StatueGateLine row = StatueUpgradeGates.Describe(5, 8, 3, 8, 6, 0, false, 3)[0];
+            Assert.That(row.Label, Is.EqualTo("Traps area 1"));
+            Assert.That(row.Format(), Does.Contain("3/4"));
         }
 
         [Test]
-        public void Level5_WaitsForAllSecondRingWalls()
-        {
-            Assert.That(Ready(5, 8, 3, 7, 0, 0, false), Is.False);
-            Assert.That(Ready(5, 8, 3, 8, 0, 0, false), Is.True);
-        }
-
-        [Test]
-        public void Level6_WantsSixOuterGuards()
+        public void Level6_WantsSixAreaTwoGuards()
         {
             Assert.That(Ready(6, 8, 3, 8, 5, 0, false), Is.False);
             Assert.That(Ready(6, 8, 3, 8, 6, 0, false), Is.True);

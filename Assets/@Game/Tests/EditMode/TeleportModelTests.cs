@@ -5,7 +5,7 @@ using UnityEngine;
 namespace ProjectTA.Tests.EditMode
 {
     /// <summary>
-    /// GDD §11 teleport network: level-8 unlock, 20 essence to build, 10 per trip, source then
+    /// GDD §11 teleport network: level-9 unlock, 20 essence to build, 10 per trip, source then
     /// destination selection.
     /// </summary>
     public class TeleportModelTests
@@ -25,14 +25,14 @@ namespace ProjectTA.Tests.EditMode
         }
 
         [Test]
-        public void Pods_CannotBeBuiltBeforeStatueLevelEight()
+        public void Pods_CannotBeBuiltBeforeStatueLevelNine()
         {
-            _model.SetStatueLevel(7);
+            _model.SetStatueLevel(8);
             Assert.That(_model.IsUnlocked, Is.False);
             Assert.That(_model.CanBuild(0), Is.False);
             Assert.That(_model.Build(0), Is.False);
 
-            _model.SetStatueLevel(8);
+            _model.SetStatueLevel(9);
             Assert.That(_model.IsUnlocked, Is.True);
             Assert.That(_model.CanBuild(0), Is.True);
             Assert.That(_model.Build(0), Is.True);
@@ -42,7 +42,7 @@ namespace ProjectTA.Tests.EditMode
         [Test]
         public void Teleport_NeedsTwoBuiltPodsAndDistinctIndexes()
         {
-            _model.SetStatueLevel(8);
+            _model.SetStatueLevel(9);
             _model.Build(0);
 
             Assert.That(_model.CanTeleport(0, 1), Is.False, "destination is still a site");
@@ -56,7 +56,7 @@ namespace ProjectTA.Tests.EditMode
         [Test]
         public void SelectMode_RemembersTheSourceAndCanBeCancelled()
         {
-            _model.SetStatueLevel(8);
+            _model.SetStatueLevel(9);
             _model.Build(0);
             _model.Build(2);
 
@@ -71,7 +71,7 @@ namespace ProjectTA.Tests.EditMode
         [Test]
         public void Reset_DropsTheNetworkAndTheLevelGate()
         {
-            _model.SetStatueLevel(8);
+            _model.SetStatueLevel(9);
             _model.Build(0);
 
             _model.Reset();

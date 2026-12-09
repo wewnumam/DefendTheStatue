@@ -12,18 +12,28 @@ namespace ProjectTA.Tests.EditMode
     public class BuildRulesTests
     {
         [Test]
-        public void Towers_InRingOneOpenAtStatueLevelTwo()
+        public void Towers_InAreaOneOpenAtStatueLevelThree()
         {
-            Assert.That(BuildRules.CanBuildTowerAt(0, 1), Is.False);
-            Assert.That(BuildRules.CanBuildTowerAt(0, 2), Is.True);
+            Assert.That(BuildRules.CanBuildTowerAt(0, 2), Is.False, "level 2 hands out guards, not walls");
+            Assert.That(BuildRules.CanBuildTowerAt(0, 3), Is.True);
             Assert.That(BuildRules.CanBuildTowerAt(0, StatueModel.MaxLevel), Is.True);
         }
 
         [Test]
-        public void Towers_InRingTwoOpenAtStatueLevelFour()
+        public void Towers_InAreaTwoOpenAtStatueLevelSix()
         {
-            Assert.That(BuildRules.CanBuildTowerAt(1, 3), Is.False);
-            Assert.That(BuildRules.CanBuildTowerAt(1, 4), Is.True);
+            Assert.That(BuildRules.CanBuildTowerAt(1, 5), Is.False);
+            Assert.That(BuildRules.CanBuildTowerAt(1, 6), Is.True);
+        }
+
+        [Test]
+        public void Traps_OpenOneAreaBehindTheWalls()
+        {
+            Assert.That(BuildRules.CanBuildTrapAt(0, 3), Is.False);
+            Assert.That(BuildRules.CanBuildTrapAt(0, 4), Is.True);
+            Assert.That(BuildRules.CanBuildTrapAt(1, 6), Is.False);
+            Assert.That(BuildRules.CanBuildTrapAt(1, 7), Is.True);
+            Assert.That(BuildRules.CanBuildTrapAt(2, StatueModel.MaxLevel), Is.False, "no walls out there");
         }
 
         [Test]
@@ -75,28 +85,28 @@ namespace ProjectTA.Tests.EditMode
         }
 
         [Test]
-        public void UpgradeLadder_LevelThreeNeedsTheInnerWalls()
+        public void UpgradeLadder_LevelThreeNeedsThreeAreaOneGuards()
         {
-            Assert.That(BuildRules.CanUpgradeToLevel(3, false, 99, false, 99, 9999), Is.False);
-            Assert.That(BuildRules.CanUpgradeToLevel(3, true, 0, false, 0, 0), Is.True);
+            Assert.That(BuildRules.CanUpgradeToLevel(3, false, 2, false, 99, 9999), Is.False);
+            Assert.That(BuildRules.CanUpgradeToLevel(3, false, 3, false, 0, 0), Is.True);
         }
 
         [Test]
-        public void UpgradeLadder_LevelFourNeedsThreeInnerGuards()
+        public void UpgradeLadder_LevelFourNeedsTheAreaOneWalls()
         {
-            Assert.That(BuildRules.CanUpgradeToLevel(4, true, 2, false, 0, 0), Is.False);
+            Assert.That(BuildRules.CanUpgradeToLevel(4, false, 3, false, 0, 0), Is.False);
             Assert.That(BuildRules.CanUpgradeToLevel(4, true, 3, false, 0, 0), Is.True);
         }
 
         [Test]
-        public void UpgradeLadder_LevelFiveNeedsTheSecondRingWalls()
+        public void UpgradeLadder_LevelFiveNeedsAllFourAreaOneTraps()
         {
-            Assert.That(BuildRules.CanUpgradeToLevel(5, true, 3, false, 0, 0), Is.False);
-            Assert.That(BuildRules.CanUpgradeToLevel(5, true, 3, true, 0, 0), Is.True);
+            Assert.That(BuildRules.CanUpgradeToLevel(5, true, 3, true, 6, 0, false, 3), Is.False);
+            Assert.That(BuildRules.CanUpgradeToLevel(5, true, 3, true, 6, 0, false, 4), Is.True);
         }
 
         [Test]
-        public void UpgradeLadder_LevelSixNeedsSixOuterGuards()
+        public void UpgradeLadder_LevelSixNeedsSixAreaTwoGuards()
         {
             Assert.That(BuildRules.CanUpgradeToLevel(6, true, 3, true, 5, 0), Is.False);
             Assert.That(BuildRules.CanUpgradeToLevel(6, true, 3, true, 6, 0), Is.True);

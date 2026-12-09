@@ -19,13 +19,13 @@ namespace ProjectTA.Module.Teleport
     }
 
     /// <summary>
-    /// GDD §11 teleport network: one pod per territory, unlocked at statue level 8, 20 essence to build
+    /// GDD §11 teleport network: one pod per territory, unlocked at statue level 9, 20 essence to build
     /// and 10 per trip. Select mode is a two-step pick (source pod, then destination).
     /// </summary>
     public class TeleportModel : BaseModel
     {
-        /// <summary>GDD §5: pods arrive with statue level 8.</summary>
-        public const int UnlockStatueLevel = 8;
+        /// <summary>GDD §5: pods arrive with statue level 9.</summary>
+        public const int UnlockStatueLevel = 9;
 
         /// <summary>GDD §12 prices.</summary>
         public const int BuildCost = 20;

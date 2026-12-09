@@ -12,6 +12,7 @@ namespace ProjectTA.Module.GameFlow
         {
             Subscribe<WallSegmentBuiltMessage>(_gameFlow.OnWallSegmentBuilt);
             Subscribe<TowerBuiltMessage>(_gameFlow.OnTowerBuilt);
+            Subscribe<GuardBuiltMessage>(_gameFlow.OnGuardBuilt);
             Subscribe<MonsterKilledMessage>(_gameFlow.OnMonsterKilled);
             Subscribe<TreeChoppedMessage>(_gameFlow.OnTreeChopped);
             Subscribe<GameStateMessage>(_gameFlow.OnGameState);
@@ -25,6 +26,7 @@ namespace ProjectTA.Module.GameFlow
         {
             Unsubscribe<WallSegmentBuiltMessage>(_gameFlow.OnWallSegmentBuilt);
             Unsubscribe<TowerBuiltMessage>(_gameFlow.OnTowerBuilt);
+            Unsubscribe<GuardBuiltMessage>(_gameFlow.OnGuardBuilt);
             Unsubscribe<MonsterKilledMessage>(_gameFlow.OnMonsterKilled);
             Unsubscribe<TreeChoppedMessage>(_gameFlow.OnTreeChopped);
             Unsubscribe<GameStateMessage>(_gameFlow.OnGameState);
