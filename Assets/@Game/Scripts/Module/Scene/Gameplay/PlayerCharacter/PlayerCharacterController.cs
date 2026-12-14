@@ -397,6 +397,8 @@ namespace ProjectTA.Module.PlayerCharacter
         /// </summary>
         public void OnRequestPlayerDamage(RequestPlayerDamageMessage message)
         {
+            _view?.PlayHitFlash();
+
             if (!_model.ApplyDamage(message.Amount) || _model.IsAlive)
             {
                 PublishStatsChanged();

@@ -43,6 +43,7 @@ Jangan lapor sebagai bug kalau ada di §8 (Known limitations).
 - [ ] Mana **max** naik +1 per kill, bukan isi otomatis penuh
 - [ ] Panah kembali +1 tiap 4 detik, max = level patung
 - [ ] Mati → Patung −30 HP, respawn dekat patung, 3 detik invincible (tidak bisa diserang)
+- [ ] Player kena serangan → badan berkedip merah ~0.12 detik
 - [ ] Di dalam zona heal: HP regen saat tidak ada musuh di zona
 - [ ] Ada musuh di zona → heal berhenti, zona berkedip merah
 - [ ] Essence bertambah: Stacker 1, Waltroy 2, Deasor 2
@@ -95,6 +96,9 @@ Jangan lapor sebagai bug kalau ada di §8 (Known limitations).
 - [ ] Stacker (merah, HP 3, cepat), Waltroy (coklat, HP 10, lambat, serang wall/tower 4 damage), Deasor (ungu, HP 2, cepat, damage 4 ke player/guard)
 - [ ] Monster menyerang Patung 2/1/1 (Stacker/Waltroy/Deasor)
 - [ ] Monster HP <30% → cari pohon untuk makan; di bawah tekanan player/guard → kabur 1.5×
+- [ ] Monster kena hit → angka damage melayang di atasnya (merah + lebih besar saat killing blow)
+- [ ] Killing blow → frame freeze ±0.06 detik (tidak terjadi saat pause / panel patung terbuka)
+- [ ] Boss kena serangan → badan berkedip, lalu warna fase kembali
 - [ ] Monster **tidak** makan Purple Tree
 - [ ] Makan Magic/Arcana memulihkan HP lebih besar dari Red
 - [ ] Skill 4 sword: monster dalam radius jadi sekutu (😇), damage ×1.5, kembali normal setelah 6 detik

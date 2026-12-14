@@ -11,6 +11,15 @@ namespace ProjectTA.Module.PlayerCharacter
     {
         [SerializeField] private Rigidbody2D _rb;
         [SerializeField] private Camera _mainCamera;
+        [SerializeField] private SpriteRenderer _renderer;
+
+        /// <summary>
+        /// Getting bitten has no number on the HUD to look at, so the body itself answers. The base colour
+        /// is captured in Awake: the clips keyframe the sprite, never the tint.
+        /// </summary>
+        [Header("Hit flash")]
+        [SerializeField] private Color _hitFlashColor = new Color(1f, 0.35f, 0.35f);
+        [SerializeField] private float _hitFlashSeconds = 0.12f;
 
         /// <summary>
         /// The Pawn controller owns all four clips (sword idle/attack, bow empty/loaded), so every
@@ -61,6 +70,8 @@ namespace ProjectTA.Module.PlayerCharacter
         private bool _isBlocking;
         private bool _isAttacking;
         private bool _attackStateEntered;
+        private Color _baseColor = Color.white;
+        private float _hitFlashRemaining;
 
         [field: SerializeField]
         public PlayerConstants PlayerConstants { get; set; }
@@ -73,7 +84,43 @@ namespace ProjectTA.Module.PlayerCharacter
             _bowEmptyStateHash = Animator.StringToHash(_bowEmptyState);
             _bowLoadedStateHash = Animator.StringToHash(_bowLoadedState);
 
+            if (_renderer != null)
+            {
+                _baseColor = _renderer.color;
+            }
+
             PlayIdleAnimation();
+        }
+
+        /// <summary>GDD §20: bitten. Tint the body, then let FixedUpdate restore it.</summary>
+        public void PlayHitFlash()
+        {
+            if (_renderer == null)
+            {
+                return;
+            }
+
+            _renderer.color = _hitFlashColor;
+            _hitFlashRemaining = _hitFlashSeconds;
+        }
+
+        /// <summary>
+        /// Counted on fixed time, so the tint survives the kill freeze instead of blinking for a frame.
+        /// </summary>
+        private void TickHitFlash()
+        {
+            if (_hitFlashRemaining <= 0f)
+            {
+                return;
+            }
+
+            _hitFlashRemaining -= Time.fixedDeltaTime;
+            if (_hitFlashRemaining > 0f || _renderer == null)
+            {
+                return;
+            }
+
+            _renderer.color = _baseColor;
         }
 
         public void SetTickCallback(UnityAction<float> onTick)
@@ -269,6 +316,7 @@ namespace ProjectTA.Module.PlayerCharacter
             MovePlayerCharacter();
             HandleRotation();
             TickAttackAnimation();
+            TickHitFlash();
             _onTick?.Invoke(Time.fixedDeltaTime);
         }
 

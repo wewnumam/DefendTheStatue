@@ -18,11 +18,19 @@ namespace ProjectTA.Module.GameFlow
         [Header("Time")]
         [SerializeField] private float _slowMotionScale = 0.25f;
 
+        /// <summary>Engine scale held during a kill freeze: near zero, not zero, so physics keeps settling.</summary>
+        [SerializeField] private float _hitStopScale = 0.05f;
+        [SerializeField] private float _killHitStopSeconds = 0.06f;
+
         private UnityAction<float> _onTick;
         private UnityAction _onPausePressed;
 
         /// <summary>Everything slows to this while the skill upgrade interface is open.</summary>
         public float SlowMotionScale => _slowMotionScale;
+
+        public float HitStopScale => _hitStopScale;
+
+        public float KillHitStopSeconds => _killHitStopSeconds;
 
         public void SetPauseCallback(UnityAction onPausePressed)
         {

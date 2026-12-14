@@ -30,6 +30,9 @@ namespace ProjectTA.Module.GameFlow
         private bool _isPaused;
         private bool _isSlowMotion;
 
+        /// <summary>Kill freeze: its own unscaled countdown, applied on top of pause and slow motion.</summary>
+        private readonly HitStopModel _hitStop = new HitStopModel();
+
         /// <summary>-1 so the very first tick publishes 0:00; the HUD never has to guess.</summary>
         private int _lastClockSecond = -1;
         private bool _noSpawn;
@@ -68,6 +71,7 @@ namespace ProjectTA.Module.GameFlow
             view.SetSpawnDistance(_monsterConstants.CameraSpawnDistance);
             _isPaused = false;
             _isSlowMotion = false;
+            _hitStop.Clear();
             _lastClockSecond = -1;
         }
 
@@ -103,6 +107,22 @@ namespace ProjectTA.Module.GameFlow
             ApplyTimeScale();
         }
 
+        /// <summary>
+        /// The freeze counts on unscaled seconds and clears itself. Update still runs at time scale 0.05,
+        /// so the countdown ticks even while the frame is stopped, and the scale is restored once.
+        /// </summary>
+        private void TickHitStop()
+        {
+            if (_hitStop.Tick(Time.unscaledDeltaTime))
+            {
+                ApplyTimeScale();
+            }
+        }
+
+        /// <summary>
+        /// One time scale for the whole run, most severe first: a paused run stays paused, a kill freeze
+        /// outranks the statue panel's slow motion, and the freeze restores whatever was underneath it.
+        /// </summary>
         private void ApplyTimeScale()
         {
             if (_view == null)
@@ -116,11 +136,19 @@ namespace ProjectTA.Module.GameFlow
                 return;
             }
 
+            if (_hitStop.IsActive)
+            {
+                _view.SetTimeScale(_view.HitStopScale);
+                return;
+            }
+
             _view.SetTimeScale(_isSlowMotion ? _view.SlowMotionScale : 1f);
         }
 
         private void OnTick(float deltaSeconds)
         {
+            TickHitStop();
+
             int due = _model.Advance(deltaSeconds * (_fastForward ? 2f : 1f));
 
             if (_model.UseQuotaSpawner)
@@ -312,6 +340,14 @@ namespace ProjectTA.Module.GameFlow
         public void OnMonsterKilled(MonsterKilledMessage message)
         {
             _model.RegisterMonsterKilled(message.EssenceValue);
+
+            // Kill freeze. Skipped while paused or in the statue panel: a menu that stutters on a tower
+            // kill reads as a frame drop, not as feedback.
+            if (_view != null && !_isPaused && !_isSlowMotion)
+            {
+                _hitStop.Request(_view.KillHitStopSeconds);
+                ApplyTimeScale();
+            }
         }
 
         public void OnTreeChopped(TreeChoppedMessage message)
@@ -370,6 +406,7 @@ namespace ProjectTA.Module.GameFlow
             _hasStructure = false;
             _isPaused = false;
             _isSlowMotion = false;
+            _hitStop.Clear();
             _lastClockSecond = -1;
 
             if (_view != null)

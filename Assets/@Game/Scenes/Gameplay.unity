@@ -4553,6 +4553,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ProjectTA.Module.PlayerCharacter.PlayerCharacterView
   _rb: {fileID: 1153516754}
   _mainCamera: {fileID: 156453935}
+  _renderer: {fileID: 1153516756}
   _animator: {fileID: 1153516760}
   _swordIdleState: Pawn_SwordIdle
   _swordAttackState: Pawn_SwordAttack

@@ -466,9 +466,14 @@ namespace ProjectTA.Module.Monster
                 return;
             }
 
-            _model.ApplyDamage(message.MonsterId, _oneHitKill ? 999999f : message.Amount);
+            float amount = _oneHitKill ? 999999f : message.Amount;
+            // The number reads the health that actually came off, not the requested damage: a 4-damage
+            // skill hitting a 2 HP monster killed it for 2.
+            float dealt = Mathf.Min(amount, monster.Health);
+
+            _model.ApplyDamage(message.MonsterId, amount);
             _lastHitSource[message.MonsterId] = message.Source;
-            ReportHit(message.MonsterId, message.HitPosition);
+            ReportHit(message.MonsterId, message.HitPosition, dealt);
         }
 
         public void OnAreaDamage(RequestAreaDamageMessage message)
@@ -479,7 +484,10 @@ namespace ProjectTA.Module.Monster
             for (int i = 0; i < _hitIds.Count; i++)
             {
                 _lastHitSource[_hitIds[i]] = DamageSource.Player;
-                ReportHit(_hitIds[i], message.HitOrigin);
+                // ponytail: the area pass applies every hit at once, so the remaining health is already
+                // gone here. A wave skill shows its own damage; switch to per-monster before/after if the
+                // overkill number on a nearly-dead monster ever reads wrong.
+                ReportHit(_hitIds[i], message.HitOrigin, message.Amount);
             }
         }
 
@@ -561,7 +569,7 @@ namespace ProjectTA.Module.Monster
         }
 
         /// <summary>Publishes the hit, recycles the view when it was the killing blow, then drops corpses.</summary>
-        private void ReportHit(int monsterId, Vector2 hitPosition)
+        private void ReportHit(int monsterId, Vector2 hitPosition, float dealt)
         {
             MonsterState monster = _model.Get(monsterId);
             if (monster == null)
@@ -578,11 +586,13 @@ namespace ProjectTA.Module.Monster
                     hurt.SetHealth(monster.Health, monster.MaxHealth);
                 }
 
+                _view?.ShowDamage(hitPosition, dealt, false);
                 Publish(new MonsterDamagedMessage(monsterId, monster.Health, hitPosition));
                 return;
             }
 
             _lastHitSource.TryGetValue(monsterId, out DamageSource source);
+            _view?.ShowDamage(monster.Position, dealt, true);
             Publish(new MonsterKilledMessage(
                 monsterId, monster.Position, monster.EssenceValue, monster.Kind, source));
             _lastHitSource.Remove(monsterId);

@@ -31,6 +31,10 @@ namespace ProjectTA.Module.Boss
         [Header("Poses")]
         [SerializeField] private float _poseHoldSeconds = 0.25f;
 
+        [Header("Hit flash")]
+        [SerializeField] private Color _hitFlashColor = new Color(1f, 0.35f, 0.35f);
+        [SerializeField] private float _hitFlashSeconds = 0.1f;
+
         [Header("Projectile fan")]
         [SerializeField] private float _projectileSpeed = 120f;
         [SerializeField] private float _projectileLifetimeSeconds = 0.5f;
@@ -47,6 +51,7 @@ namespace ProjectTA.Module.Boss
         private float _poseRemaining;
         private bool _showingPose;
         private Color _phaseColor = Color.white;
+        private float _hitFlashRemaining;
         private Rigidbody2D _body;
 
         public Vector2 Position => _body != null ? _body.position : (Vector2)transform.position;
@@ -77,6 +82,7 @@ namespace ProjectTA.Module.Boss
             _onTick?.Invoke(delta);
             TickProjectiles(delta);
             TickPose(delta);
+            TickHitFlash(delta);
         }
 
         public void Spawn(Vector2 position)
@@ -147,6 +153,39 @@ namespace ProjectTA.Module.Boss
             SetSprite(_hitSprite);
             _showingPose = true;
             _poseRemaining = _poseHoldSeconds;
+            PlayHitFlash();
+        }
+
+        /// <summary>
+        /// The hit pose is one frame and the phase tint owns the body colour, so the flash is a white
+        /// override for a beat and Update hands the colour back to the current phase.
+        /// </summary>
+        public void PlayHitFlash()
+        {
+            EnsureRenderer();
+            if (_renderer == null)
+            {
+                return;
+            }
+
+            _renderer.color = _hitFlashColor;
+            _hitFlashRemaining = _hitFlashSeconds;
+        }
+
+        private void TickHitFlash(float deltaSeconds)
+        {
+            if (_hitFlashRemaining <= 0f)
+            {
+                return;
+            }
+
+            _hitFlashRemaining -= deltaSeconds;
+            if (_hitFlashRemaining > 0f || _renderer == null)
+            {
+                return;
+            }
+
+            _renderer.color = _phaseColor;
         }
 
         /// <summary>Fan of tracers aimed at the target; the controller already applied the damage.</summary>
