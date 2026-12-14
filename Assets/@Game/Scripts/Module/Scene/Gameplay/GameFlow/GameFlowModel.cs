@@ -190,6 +190,40 @@ namespace ProjectTA.Module.GameFlow
         }
 
         /// <summary>
+        /// Next quota monster. Deferred ones come first, but only when <paramref name="isAllowed"/>
+        /// accepts them: a spawn held for a missing target must never block the roles that can walk
+        /// in now. False when the phase has nothing left to hand out.
+        /// </summary>
+        public bool TryTakeSpawn(System.Func<Utility.EnumManager.MonsterKind, bool> isAllowed, out Utility.EnumManager.MonsterKind kind)
+        {
+            kind = Utility.EnumManager.MonsterKind.Stacker;
+            if (isAllowed == null)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < _deferred.Count; i++)
+            {
+                if (!isAllowed(_deferred[i]))
+                {
+                    continue;
+                }
+
+                kind = _deferred[i];
+                _deferred.RemoveAt(i);
+                return true;
+            }
+
+            if (_due.Count > 0)
+            {
+                kind = _due.Dequeue();
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
         /// Next quota monster, deferred ones first. False when the phase has nothing left to hand out.
         /// The caller puts a monster back with <see cref="RequeueSpawn"/> when the target is missing.
         /// </summary>

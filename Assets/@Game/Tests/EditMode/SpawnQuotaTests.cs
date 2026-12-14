@@ -134,6 +134,27 @@ namespace ProjectTA.Tests.EditMode
             Assert.That(next, Is.EqualTo(EnumManager.MonsterKind.Waltroy), "the held spawn is not lost");
         }
 
+        [Test]
+        public void DeferredSpawns_DoNotBlockTheRolesThatCanWalkIn()
+        {
+            GameFlowModel model = new GameFlowModel();
+            model.Reset();
+            model.SetQuotaSpawner(true);
+
+            // Two siege spawns are holding out for a structure that does not exist yet.
+            model.RequeueSpawn(EnumManager.MonsterKind.Waltroy);
+            model.RequeueSpawn(EnumManager.MonsterKind.Waltroy);
+            model.Advance(600f);
+            model.Advance(60f);
+
+            Assert.That(model.TryTakeSpawn(k => k != EnumManager.MonsterKind.Waltroy,
+                out EnumManager.MonsterKind kind), Is.True, "a walk-in role must still come through");
+            Assert.That(kind, Is.Not.EqualTo(EnumManager.MonsterKind.Waltroy));
+
+            Assert.That(model.TryTakeSpawn(_ => true, out EnumManager.MonsterKind held), Is.True);
+            Assert.That(held, Is.EqualTo(EnumManager.MonsterKind.Waltroy), "the held spawns stay queued");
+        }
+
         private int Count(EnumManager.MonsterKind kind)
         {
             int count = 0;

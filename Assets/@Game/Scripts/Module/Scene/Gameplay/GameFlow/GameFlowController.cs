@@ -191,13 +191,14 @@ namespace ProjectTA.Module.GameFlow
             // At most one pass over the three roles, so a fully deferred queue cannot spin here.
             for (int attempt = 0; attempt < 4; attempt++)
             {
-                if (!_model.TryTakeSpawn(out Utility.EnumManager.MonsterKind kind))
+                if (!_model.TryTakeSpawn(IsRoleOnField, out Utility.EnumManager.MonsterKind kind))
                 {
                     return;
                 }
 
                 if (!IsRoleOnField(kind))
                 {
+                    // A due spawn whose role is still missing waits for its target instead of being lost.
                     _model.RequeueSpawn(kind);
                     continue;
                 }
