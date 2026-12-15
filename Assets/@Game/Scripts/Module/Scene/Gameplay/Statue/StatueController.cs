@@ -201,10 +201,9 @@ namespace ProjectTA.Module.Statue
             _essence = message.Essence;
         }
 
-        /// <summary>GDD §21: the zone blinks while a monster stands in the statue's heal radius.</summary>
+        /// <summary>GDD §21: the zone stays gold while tainted; only the HUD reports the pause.</summary>
         public void OnHealZoneTaint(HealZoneTaintMessage message)
         {
-            _view?.SetZoneTainted(message.Tainted);
         }
 
         public void OnCheatToggled(CheatToggledMessage message)

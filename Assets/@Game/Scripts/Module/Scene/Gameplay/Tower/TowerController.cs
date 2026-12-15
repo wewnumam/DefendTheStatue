@@ -38,7 +38,12 @@ namespace ProjectTA.Module.Tower
         public void OnTowerBuilt(TowerBuiltMessage message)
         {
             _model.Add(message.Position, message.TerritoryIndex, message.CornerIndex);
-            _view.AddTower(message.TerritoryIndex, message.CornerIndex, message.Position, _model.Constants.Size);
+            _view.AddTower(
+                message.TerritoryIndex,
+                message.CornerIndex,
+                message.Position,
+                _model.Constants.Size,
+                _model.Constants.AttackRange);
         }
 
         /// <summary>
@@ -127,6 +132,9 @@ namespace ProjectTA.Module.Tower
             _targets.Clear();
             _targets.AddRange(_monsterPositions.Keys);
 
+            // A tower shot is a fireball that chases its target, so the view needs the live bodies.
+            _view.SetTargets(_monsterPositions);
+
             for (int i = 0; i < _targets.Count; i++)
             {
                 int monsterId = _targets[i];
@@ -148,7 +156,7 @@ namespace ProjectTA.Module.Tower
                     continue;
                 }
 
-                _view.ShowShot(tower.Position, target);
+                _view.ShowShot(tower.Position, monsterId, target);
                 Publish(new TowerFiredMessage(tower.Position, tower.AimAngle, target, damage));
                 Publish(new RequestDamageMonsterMessage(monsterId, damage, target, DamageSource.Tower));
             }
