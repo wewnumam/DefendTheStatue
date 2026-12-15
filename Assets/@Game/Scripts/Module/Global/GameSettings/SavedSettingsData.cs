@@ -11,5 +11,8 @@ namespace ProjectTA.Module.SaveSystem
         public bool IsSfxOn { get; set; } = true;
         [field: SerializeField]
         public bool IsBgmOn { get; set; } = true;
+        /// <summary>GDD §15 accessibility: skip the kill freeze and other screen motion.</summary>
+        [field: SerializeField]
+        public bool ReduceMotion { get; set; } = false;
     }
 }

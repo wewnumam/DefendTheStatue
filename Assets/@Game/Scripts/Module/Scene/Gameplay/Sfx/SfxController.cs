@@ -184,6 +184,15 @@ namespace ProjectTA.Module.Sfx
             SfxPlayer.Play("book_close", 0.7f);
         }
 
+        /// <summary>
+        /// A refused press. No error buzz ships in the clip pack, so this is the click pitched down; swap the
+        /// clip once the pack grows a proper negative cue.
+        /// </summary>
+        public void OnActionDenied(ActionDeniedMessage message)
+        {
+            PlayThrottled("denied", 0.2f, () => SfxPlayer.Play("slide_and_click", 0.5f, 0.65f));
+        }
+
         public void OnGameState(GameStateMessage message)
         {
             switch (message.GameState)

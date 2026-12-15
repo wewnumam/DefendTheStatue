@@ -114,6 +114,21 @@ namespace ProjectTA.Module.Build
             return _freeBuild || _essence >= cost;
         }
 
+        /// <summary>
+        /// Purchase gate. A refused buy answers on the HUD: silence at a buildable slot reads as a dead
+        /// interact key, not as a missing 5 essence.
+        /// </summary>
+        private bool TryAfford(int cost)
+        {
+            if (CanAfford(cost))
+            {
+                return true;
+            }
+
+            Publish(new ActionDeniedMessage($"NEED {cost} ESSENCE"));
+            return false;
+        }
+
         private static int GuardCostForLevel(int level)
         {
             if (level >= 10)
@@ -465,7 +480,7 @@ namespace ProjectTA.Module.Build
                     int level = GuardLevelForSlot(slot);
                     int area = GuardLayout.GetAreaForSlot(slot);
                     int cost = GuardCostForLevel(level);
-                    if (!CanAfford(cost))
+                    if (!TryAfford(cost))
                     {
                         return;
                     }
@@ -479,7 +494,7 @@ namespace ProjectTA.Module.Build
                 }
 
                 case BuildKind.Trap:
-                    if (!CanAfford(BuildRules.SpikeTrapCost))
+                    if (!TryAfford(BuildRules.SpikeTrapCost))
                     {
                         return;
                     }
@@ -489,7 +504,7 @@ namespace ProjectTA.Module.Build
                     return;
 
                 case BuildKind.Tower:
-                    if (!CanAfford(BuildRules.TowerCost))
+                    if (!TryAfford(BuildRules.TowerCost))
                     {
                         return;
                     }
@@ -499,7 +514,7 @@ namespace ProjectTA.Module.Build
                     return;
 
                 case BuildKind.Wall:
-                    if (!CanAfford(BuildRules.WallSegmentCost))
+                    if (!TryAfford(BuildRules.WallSegmentCost))
                     {
                         return;
                     }

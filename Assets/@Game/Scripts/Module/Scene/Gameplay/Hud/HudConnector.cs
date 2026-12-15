@@ -21,6 +21,8 @@ namespace ProjectTA.Module.Hud
             Subscribe<BossPhaseChangedMessage>(_hud.OnBossPhaseChanged);
             Subscribe<BossDefeatedMessage>(_hud.OnBossDefeated);
             Subscribe<GameStateMessage>(_hud.OnGameState);
+
+            Subscribe<ActionDeniedMessage>(_hud.OnActionDenied);
         }
 
         protected override void Disconnect()
@@ -37,6 +39,8 @@ namespace ProjectTA.Module.Hud
             Unsubscribe<BossPhaseChangedMessage>(_hud.OnBossPhaseChanged);
             Unsubscribe<BossDefeatedMessage>(_hud.OnBossDefeated);
             Unsubscribe<GameStateMessage>(_hud.OnGameState);
+
+            Unsubscribe<ActionDeniedMessage>(_hud.OnActionDenied);
         }
     }
 }

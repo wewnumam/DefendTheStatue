@@ -29,5 +29,11 @@ namespace ProjectTA.Module.SaveSystem
             SavedSettingsData.IsBgmOn = isBgmOn;
             SetDataAsDirty();
         }
+
+        public void SetReduceMotion(bool reduceMotion)
+        {
+            SavedSettingsData.ReduceMotion = reduceMotion;
+            SetDataAsDirty();
+        }
     }
 }

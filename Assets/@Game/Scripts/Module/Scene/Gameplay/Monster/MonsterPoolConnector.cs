@@ -30,6 +30,8 @@ namespace ProjectTA.Module.Monster
             Subscribe<GameStateMessage>(_monsterPool.OnGameState);
             Subscribe<CheatToggledMessage>(_monsterPool.OnCheatToggled);
             Subscribe<DevKillAllMessage>(_monsterPool.OnDevKillAll);
+
+            Subscribe<ToggleReduceMotionMessage>(_monsterPool.OnToggleReduceMotion);
         }
 
         protected override void Disconnect()
@@ -51,6 +53,8 @@ namespace ProjectTA.Module.Monster
             Unsubscribe<GameStateMessage>(_monsterPool.OnGameState);
             Unsubscribe<CheatToggledMessage>(_monsterPool.OnCheatToggled);
             Unsubscribe<DevKillAllMessage>(_monsterPool.OnDevKillAll);
+
+            Unsubscribe<ToggleReduceMotionMessage>(_monsterPool.OnToggleReduceMotion);
         }
     }
 }

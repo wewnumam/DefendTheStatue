@@ -39,6 +39,8 @@ namespace ProjectTA.Module.Sfx
             Subscribe<SkillCastMessage>(_sfx.OnSkillCast);
             Subscribe<SkillUpgradePanelToggledMessage>(_sfx.OnUpgradePanelToggled);
             Subscribe<GameStateMessage>(_sfx.OnGameState);
+
+            Subscribe<ActionDeniedMessage>(_sfx.OnActionDenied);
         }
 
         protected override void Disconnect()
@@ -70,6 +72,8 @@ namespace ProjectTA.Module.Sfx
             Unsubscribe<SkillCastMessage>(_sfx.OnSkillCast);
             Unsubscribe<SkillUpgradePanelToggledMessage>(_sfx.OnUpgradePanelToggled);
             Unsubscribe<GameStateMessage>(_sfx.OnGameState);
+
+            Unsubscribe<ActionDeniedMessage>(_sfx.OnActionDenied);
         }
     }
 }

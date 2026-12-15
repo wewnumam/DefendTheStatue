@@ -48,6 +48,9 @@ namespace ProjectTA.Module.Monster
         private TreeConstants _treeConstants;
         private bool _oneHitKill;
 
+        /// <summary>Saved accessibility flag. Kept here because the settings publish before the view exists.</summary>
+        private bool _reduceMotion;
+
         /// <summary>
         /// GDD §7/§9: walls and towers are targets too. The pool mirrors only what it needs to aim at —
         /// slot ids, endpoints and whether the body still stands. Health stays in the owning module.
@@ -119,6 +122,7 @@ namespace ProjectTA.Module.Monster
             }
 
             view.SetCallback(OnTick);
+            view.SetReduceMotion(_reduceMotion);
         }
 
         private MonsterController CreateMonsterObject()
@@ -488,6 +492,17 @@ namespace ProjectTA.Module.Monster
                 // gone here. A wave skill shows its own damage; switch to per-monster before/after if the
                 // overkill number on a nearly-dead monster ever reads wrong.
                 ReportHit(_hitIds[i], message.HitOrigin, message.Amount);
+            }
+        }
+
+        /// <summary>GDD §15 accessibility: the player asked for less motion, so the hit numbers hold still.</summary>
+        public void OnToggleReduceMotion(ToggleReduceMotionMessage message)
+        {
+            _reduceMotion = message.ReduceMotion;
+
+            if (_view != null)
+            {
+                _view.SetReduceMotion(_reduceMotion);
             }
         }
 

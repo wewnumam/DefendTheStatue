@@ -28,6 +28,18 @@ namespace ProjectTA.Module.Hud
         [SerializeField] private RectTransform _gaugeAnchor;
 
         /// <summary>
+        /// GDD §15: a press the run refused has to answer somewhere. The toast sits above the clock, where
+        /// the eye already is, and reads on unscaled time so a kill freeze cannot swallow it.
+        /// </summary>
+        [Header("Deny toast")]
+        [SerializeField] private float _deniedSeconds = 1.3f;
+        [SerializeField] private Color _deniedColor = new Color(1f, 0.45f, 0.35f);
+
+        private TMP_Text _deniedLabel;
+        private float _deniedRemaining;
+        private float _deniedTotal;
+
+        /// <summary>
         /// Four-state software pointer. The art is 16x16, so each hotspot is given in texture pixels
         /// from the bottom-left of its sprite; edit the hotspot table if the art changes.
         /// </summary>
@@ -968,7 +980,75 @@ namespace ProjectTA.Module.Hud
             SetRunClock(0);
             SetBossVisible(false);
             _clockText.color = Color.white;
+            HideDenied();
         }
+
+        /// <summary>Why the press did nothing: "NEED 20 ESSENCE", "SKILL LOCKED · LV 5", "ON COOLDOWN".</summary>
+        public void ShowDenied(string reason)
+        {
+            if (string.IsNullOrEmpty(reason))
+            {
+                return;
+            }
+
+            EnsureDeniedLabel();
+            if (_deniedLabel == null)
+            {
+                return;
+            }
+
+            _deniedLabel.text = reason;
+            _deniedLabel.gameObject.SetActive(true);
+            _deniedRemaining = _deniedSeconds;
+            _deniedTotal = _deniedSeconds;
+        }
+
+        private void HideDenied()
+        {
+            _deniedRemaining = 0f;
+            if (_deniedLabel != null)
+            {
+                _deniedLabel.gameObject.SetActive(false);
+            }
+        }
+
+        /// <summary>Fade plus a short horizontal shake that dies out: the answer has to move to be seen.</summary>
+        private void TickDeniedToast(float deltaSeconds)
+        {
+            _deniedRemaining -= deltaSeconds;
+            if (_deniedRemaining <= 0f)
+            {
+                HideDenied();
+                return;
+            }
+
+            float progress = 1f - _deniedRemaining / _deniedTotal;
+
+            Color color = _deniedColor;
+            color.a = 1f - progress * progress;
+            _deniedLabel.color = color;
+
+            float shake = Mathf.Sin(progress * Mathf.PI * 12f) * 14f * (1f - progress);
+            _deniedLabel.rectTransform.anchoredPosition = new Vector2(shake, _deniedAnchorY);
+        }
+
+        private void EnsureDeniedLabel()
+        {
+            if (_deniedLabel != null)
+            {
+                return;
+            }
+
+            _deniedLabel = CreateText(
+                "Denied", new Vector2(0.5f, 0f), new Vector2(0f, _deniedAnchorY),
+                new Vector2(900f, 44f), 30f);
+            _deniedLabel.fontStyle = FontStyles.Bold;
+            _deniedLabel.color = _deniedColor;
+            _deniedLabel.gameObject.SetActive(false);
+        }
+
+        /// <summary>Distance above the bottom edge; the run clock owns the centre slot.</summary>
+        private const float _deniedAnchorY = 150f;
 
         public void SetBossVisible(bool visible)
         {
@@ -1013,6 +1093,11 @@ namespace ProjectTA.Module.Hud
 
         private void Update()
         {
+            if (_deniedRemaining > 0f)
+            {
+                TickDeniedToast(Time.unscaledDeltaTime);
+            }
+
             UpdatePointer();
             UpdateInputHints();
 

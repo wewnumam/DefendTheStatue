@@ -345,7 +345,10 @@ namespace ProjectTA.Module.PlayerCharacter
             if (_model.TrySpendEssence(message.Amount))
             {
                 PublishStatsChanged();
+                return;
             }
+
+            Publish(new ActionDeniedMessage($"NEED {message.Amount} ESSENCE"));
         }
 
         /// <summary>Bow ammo. The pool asks per shot; clone mode spends nothing, matching the reference.</summary>
@@ -354,7 +357,10 @@ namespace ProjectTA.Module.PlayerCharacter
             if (_model.TryConsumeArrows(message.Count, false))
             {
                 PublishStatsChanged();
+                return;
             }
+
+            Publish(new ActionDeniedMessage("OUT OF ARROWS"));
         }
 
         /// <summary>

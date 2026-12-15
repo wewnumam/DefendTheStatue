@@ -13,6 +13,7 @@ namespace ProjectTA.Module.SaveSystem
             Subscribe<ToggleGameInductionMessage>(_saveSystem.ToggleGameInduction);
             Subscribe<ToggleSfxMessage>(_saveSystem.ToggleSfx);
             Subscribe<ToggleBgmMessage>(_saveSystem.ToggleBgm);
+            Subscribe<ToggleReduceMotionMessage>(_saveSystem.ToggleReduceMotion);
         }
 
         protected override void Disconnect()
@@ -21,6 +22,7 @@ namespace ProjectTA.Module.SaveSystem
             Unsubscribe<ToggleGameInductionMessage>(_saveSystem.ToggleGameInduction);
             Unsubscribe<ToggleSfxMessage>(_saveSystem.ToggleSfx);
             Unsubscribe<ToggleBgmMessage>(_saveSystem.ToggleBgm);
+            Unsubscribe<ToggleReduceMotionMessage>(_saveSystem.ToggleReduceMotion);
         }
     }
 }

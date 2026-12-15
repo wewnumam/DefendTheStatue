@@ -32,6 +32,12 @@ namespace ProjectTA.Module.Hud
             return _skills != null ? _skills.BuildSkillLines() : new string[8];
         }
 
+        /// <summary>GDD §15: the run refused a press; say why instead of leaving the player guessing.</summary>
+        public void OnActionDenied(ActionDeniedMessage message)
+        {
+            _view?.ShowDenied(message.Reason);
+        }
+
         public void OnHealZoneTaint(HealZoneTaintMessage message)
         {
             if (_view != null)

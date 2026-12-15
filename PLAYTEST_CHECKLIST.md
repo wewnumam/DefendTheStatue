@@ -14,7 +14,7 @@ Jangan lapor sebagai bug kalau ada di §8 (Known limitations).
 - [ ] Scene gameplay load tanpa error merah di Console
 - [ ] Player muncul di dalam Wilayah 1, kamera mengikuti mulus
 - [ ] Timer jalan dari 00:00, bar HP Patung penuh (50/50), level `Lv.1`
-- [ ] Monster mulai spawn dalam ~3 detik
+- [ ] Monster mulai spawn dalam ~3 detik, **tanda "!" muncul di tepi layar** pada arah spawn
 - [ ] Bisa menyerang, membunuh Stacker, dapat +1 Essence
 - [ ] Tekan **E** dekat Patung → panel upgrade terbuka
 
@@ -47,7 +47,7 @@ Jangan lapor sebagai bug kalau ada di §8 (Known limitations).
 - [ ] Di dalam zona heal: HP regen saat tidak ada musuh di zona
 - [ ] Ada musuh di zona → heal berhenti, zona berkedip merah
 - [ ] Essence bertambah: Stacker 1, Waltroy 2, Deasor 2
-- [ ] Beli tanpa cukup essence → ditolak, tidak ada yang terbangun
+- [ ] Beli tanpa cukup essence → ditolak, tidak ada yang terbangun, **toast "NEED x ESSENCE" + shake + SFX**
 
 ---
 
@@ -120,7 +120,7 @@ Jangan lapor sebagai bug kalau ada di §8 (Known limitations).
 - [ ] Skill 4 (Lv 9, 50 mana): sword mind control / bow guard empower, radius 180, 6 detik
 - [ ] Skill terkunci → kotak HUD menunjukkan 🔒 + level unlock
 - [ ] Cooldown per senjata: pakai skill di pedang tidak mengunci skill busur
-- [ ] Mana kurang → cast ditolak, ada umpan balik
+- [ ] Mana kurang → cast ditolak, ada umpan balik (**toast "NEED x MANA" / "ON COOLDOWN" / "SKILL LOCKED · LV n"**)
 - [ ] Effect berakhir tepat waktu (tidak nyangkut setelah 6 detik)
 
 ---
@@ -141,6 +141,9 @@ Jangan lapor sebagai bug kalau ada di §8 (Known limitations).
 - [ ] Bar HP patung, timer MM:SS (merah mulai menit 9), gauge stamina/HP/mana, essence, panah
 - [ ] 8 kotak skill (4 pedang + 4 busur) terlihat, status cooldown/aktif jelas
 - [ ] Ikon status monster (makan / kabur / mind control) dan lingkaran status guard
+- [ ] Tanda "!" di tepi layar memudar ~1.4 detik setelah monster muncul (tidak menumpuk)
+- [ ] HP patung turun → vignette menguat + warna pudar; kena hit → kilat merah singkat
+- [ ] Settings: toggle **Reduce Motion** tersimpan (tidak kembali OFF setelah restart)
 - [ ] Prompt E menampilkan harga
 
 **Admin panel (GDD §16) — F1, debug build**
@@ -161,6 +164,7 @@ Jangan lapor sebagai bug kalau ada di §8 (Known limitations).
 - [ ] Kill didominasi guard → Deasor lebih sering muncul
 - [ ] HP player/patung <25% → tekanan turun (tidak makin brutal)
 - [ ] Stat monster tidak melebihi 1.5× nilai dasar
+- [ ] Reduce Motion ON → tidak ada frame freeze saat kill, angka damage tidak melayang
 - [ ] 60 FPS stabil saat 40+ monster + tower menembak (catat FPS terendah)
 - [ ] Tidak ada memory naik terus / objek nyangkut setelah restart
 

@@ -37,6 +37,7 @@ namespace ProjectTA.Module.Monster
 
         private readonly List<DamageNumber> _damageNumbers = new List<DamageNumber>();
         private int _nextDamageNumber;
+        private bool _reduceMotion;
 
         public GameObject MonsterPrefab => _monsterPrefab;
 
@@ -106,11 +107,19 @@ namespace ProjectTA.Module.Monster
             }
         }
 
+        /// <summary>
+        /// GDD §15 accessibility: with reduced motion the number fades where it landed instead of drifting.
+        /// </summary>
+        public void SetReduceMotion(bool reduceMotion)
+        {
+            _reduceMotion = reduceMotion;
+        }
+
         /// <summary>Rise and fade. The label is world-anchored, so no parent moves or scales it.</summary>
         private void MoveDamageNumber(DamageNumber number, float progress)
         {
-            number.Text.transform.position = number.Origin
-                + Vector3.up * (_damageNumberRise * progress);
+            float rise = _reduceMotion ? 0f : _damageNumberRise * progress;
+            number.Text.transform.position = number.Origin + Vector3.up * rise;
 
             Color color = number.Text.color;
             color.a = 1f - progress * progress;

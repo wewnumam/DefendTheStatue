@@ -20,6 +20,8 @@ namespace ProjectTA.Module.GameFlow
             Subscribe<BossDefeatedMessage>(_gameFlow.OnBossDefeated);
             Subscribe<ThreatLevelMessage>(_gameFlow.OnThreatLevel);
             Subscribe<CheatToggledMessage>(_gameFlow.OnCheatToggled);
+            Subscribe<StatueDamagedMessage>(_gameFlow.OnStatueDamaged);
+            Subscribe<ToggleReduceMotionMessage>(_gameFlow.OnToggleReduceMotion);
         }
 
         protected override void Disconnect()
@@ -34,6 +36,8 @@ namespace ProjectTA.Module.GameFlow
             Unsubscribe<BossDefeatedMessage>(_gameFlow.OnBossDefeated);
             Unsubscribe<ThreatLevelMessage>(_gameFlow.OnThreatLevel);
             Unsubscribe<CheatToggledMessage>(_gameFlow.OnCheatToggled);
+            Unsubscribe<StatueDamagedMessage>(_gameFlow.OnStatueDamaged);
+            Unsubscribe<ToggleReduceMotionMessage>(_gameFlow.OnToggleReduceMotion);
         }
     }
 }

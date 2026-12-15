@@ -33,6 +33,9 @@ namespace ProjectTA.Module.GameFlow
         /// <summary>Kill freeze: its own unscaled countdown, applied on top of pause and slow motion.</summary>
         private readonly HitStopModel _hitStop = new HitStopModel();
 
+        /// <summary>Accessibility: the saved setting that turns the kill freeze off.</summary>
+        private bool _reduceMotion;
+
         /// <summary>-1 so the very first tick publishes 0:00; the HUD never has to guess.</summary>
         private int _lastClockSecond = -1;
         private bool _noSpawn;
@@ -283,6 +286,9 @@ namespace ProjectTA.Module.GameFlow
             // Reference spawns always land outside the statue heal radius, so the tougher, richer
             // variant never appears from this path. The flag stays in the message for the boss pass.
             Publish(new RequestSpawnMonsterMessage(position, false, kind));
+
+            // GDD §7: the monster appears off screen, so the border marker is the only warning.
+            _view?.ShowSpawnWarning(position);
         }
 
         public void OnThreatLevel(ThreatLevelMessage message)
@@ -343,11 +349,40 @@ namespace ProjectTA.Module.GameFlow
 
             // Kill freeze. Skipped while paused or in the statue panel: a menu that stutters on a tower
             // kill reads as a frame drop, not as feedback.
-            if (_view != null && !_isPaused && !_isSlowMotion)
+            if (_view != null && !_isPaused && !_isSlowMotion && !_reduceMotion)
             {
                 _hitStop.Request(_view.KillHitStopSeconds);
                 ApplyTimeScale();
             }
+        }
+
+        /// <summary>GDD §15 accessibility: the saved toggle. A freeze is the first thing to go.</summary>
+        public void OnToggleReduceMotion(ToggleReduceMotionMessage message)
+        {
+            _reduceMotion = message.ReduceMotion;
+
+            if (!_reduceMotion)
+            {
+                return;
+            }
+
+            _hitStop.Clear();
+            ApplyTimeScale();
+        }
+
+        /// <summary>
+        /// Statue health drives the screen grade, so the vignette answers "how bad is it?" even when the
+        /// player is on the far side of the map. Every hit also throws a red pulse.
+        /// </summary>
+        public void OnStatueDamaged(StatueDamagedMessage message)
+        {
+            if (_view == null)
+            {
+                return;
+            }
+
+            _view.SetStatueThreat(message.HealthFraction);
+            _view.PulseDamage();
         }
 
         public void OnTreeChopped(TreeChoppedMessage message)
@@ -412,6 +447,7 @@ namespace ProjectTA.Module.GameFlow
             if (_view != null)
             {
                 _view.SetTimeScale(1f);
+                _view.ResetScreenEffects();
             }
         }
     }

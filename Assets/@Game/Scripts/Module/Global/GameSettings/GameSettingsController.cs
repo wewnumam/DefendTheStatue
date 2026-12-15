@@ -59,6 +59,12 @@ namespace ProjectTA.Module.SaveSystem
             _savedSettingsData.Save(_model.SavedSettingsData);
         }
 
+        public void ToggleReduceMotion(ToggleReduceMotionMessage message)
+        {
+            _model.SetReduceMotion(message.ReduceMotion);
+            _savedSettingsData.Save(_model.SavedSettingsData);
+        }
+
         #endregion
     }
 }

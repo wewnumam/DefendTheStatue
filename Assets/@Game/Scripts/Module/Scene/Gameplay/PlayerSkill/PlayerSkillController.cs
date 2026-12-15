@@ -144,16 +144,37 @@ namespace ProjectTA.Module.PlayerSkill
             Publish(new SkillStateMessage(_weapon, _skillBoxes));
         }
 
+        /// <summary>
+        /// Why the cast was refused. The HUD box already shows lock and cooldown, but the player pressed a
+        /// key while looking at the fight, so the reason belongs where the eyes are.
+        /// </summary>
+        private string DescribeRefusal(EnumManager.SkillSlot slot)
+        {
+            if (!_model.IsUnlocked(slot))
+            {
+                return $"SKILL LOCKED · LV {_model.GetRequiredStatueLevel(slot)}";
+            }
+
+            if (_model.IsOnCooldown(_weapon, slot))
+            {
+                return "ON COOLDOWN";
+            }
+
+            return $"NEED {Mathf.RoundToInt(_model.GetManaCost(slot))} MANA";
+        }
+
         private void OnCastRequested(EnumManager.SkillSlot slot)
         {
             if (!_model.CanCast(_weapon, slot, _mana, _noCooldown))
             {
+                Publish(new ActionDeniedMessage(DescribeRefusal(slot)));
                 return;
             }
 
             int manaCost = Mathf.RoundToInt(_model.GetManaCost(slot));
             if (!_model.Cast(_weapon, slot, false))
             {
+                Publish(new ActionDeniedMessage("SKILL NOT READY"));
                 return;
             }
 
